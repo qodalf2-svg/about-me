@@ -245,6 +245,35 @@
     });
   }
 
+  // Hold below-the-fold sections hidden until first scroll (clean hero at y=0, tight spacing once scrolled).
+  const stageSurfaceEl = document.querySelector(".stage-surface");
+  let hasScrolledReveal = reducedMotionQuery.matches || window.scrollY > 14 || Boolean(window.location.hash && window.location.hash !== "#atas");
+  const onFirstScrollRevealCallbacks = [];
+
+  if (stageSurfaceEl && !hasScrolledReveal) {
+    stageSurfaceEl.classList.add("is-awaiting-scroll");
+  }
+
+  const unlockScrollReveal = () => {
+    if (hasScrolledReveal) return;
+    hasScrolledReveal = true;
+    if (stageSurfaceEl) {
+      stageSurfaceEl.classList.remove("is-awaiting-scroll");
+    }
+    while (onFirstScrollRevealCallbacks.length > 0) {
+      const fn = onFirstScrollRevealCallbacks.shift();
+      if (typeof fn === "function") fn();
+    }
+  };
+
+  if (!hasScrolledReveal) {
+    scrollSubscribers.add((scrollY) => {
+      if (scrollY > 14 && !document.body.classList.contains("is-lanyard-locked")) {
+        unlockScrollReveal();
+      }
+    });
+  }
+
   // Route in-page anchor links smoothly via Lenis (desktop) or native smooth scrollTo (mobile).
   document.addEventListener("click", (event) => {
     const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
@@ -255,6 +284,7 @@
     if (!target) return;
     event.preventDefault();
     closeMobileNav();
+    if (hash !== "#atas") unlockScrollReveal();
     if (lenis) {
       if (hash === "#atas") {
         lenis.scrollTo(0, { duration: 1.05 });
@@ -448,6 +478,32 @@
       const words = splitTitleWords(titleEl);
       if (words.length === 0) continue;
       const headEl = titleEl.closest(".section-head") || titleEl;
+      const isAboutHeading = titleEl.id === "tentang-heading";
+
+      const runHeadingTween = () => {
+        window.gsap.fromTo(
+          words,
+          { yPercent: 108, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.095,
+            ease: "power3.out",
+            clearProps: "willChange",
+            onComplete: () => {
+              titleEl.classList.add("is-revealed");
+              showRoughForTitle(titleEl, true);
+            }
+          }
+        );
+      };
+
+      if (isAboutHeading && !hasScrolledReveal) {
+        window.gsap.set(words, { yPercent: 108, opacity: 0 });
+        onFirstScrollRevealCallbacks.push(runHeadingTween);
+        continue;
+      }
 
       window.gsap.fromTo(
         words,
@@ -729,6 +785,11 @@
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
+            if (!hasScrolledReveal && entry.target.closest("#tentang")) {
+              onFirstScrollRevealCallbacks.push(() => revealGroupCards(entry.target));
+              groupObserver.unobserve(entry.target);
+              continue;
+            }
             revealGroupCards(entry.target);
             groupObserver.unobserve(entry.target);
           }

@@ -728,6 +728,13 @@ button:disabled {
     rgba(6, 11, 22, 0.16) 32%,
     rgba(6, 11, 22, 0.24) 100%
   );
+  transition: opacity 520ms var(--ease-out), transform 600ms var(--ease-out);
+}
+
+.stage-surface.is-awaiting-scroll {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  pointer-events: none;
 }
 
 .section {
