@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" data-sky="malam">
+<html lang="id" data-sky="siang">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Qodri Alfauja (Fauzan) | Klaten</title>
   <meta name="description" content="Halaman personal Qodri Alfauja (Fauzan), pelajar dari Klaten.">
-  <meta name="theme-color" content="#08111f" id="meta-theme-color">
+  <meta name="theme-color" content="#1e5ca6">
   <meta property="og:title" content="Qodri Alfauja (Fauzan)">
   <meta property="og:description" content="Pelajar dari Klaten. fomo, penasaran, nyoba, bosen.">
   <meta property="og:type" content="website">
@@ -14,303 +14,16 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=6">
-  <script>
-    (function () {
-      try {
-        var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false });
-        var h = parseInt(fmt.format(new Date()), 10);
-        var sky = (h >= 4 && h < 11) ? "pagi" : (h >= 11 && h < 15) ? "siang" : (h >= 15 && h < 18) ? "sore" : "malam";
-        document.documentElement.setAttribute("data-sky", sky);
-      } catch (e) {}
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=8">
 </head>
-<body class="is-lanyard-locked">
+<body>
   <a class="skip-link" href="#konten-utama">Lompat ke konten utama</a>
 
-  <div class="sky-backdrop" aria-hidden="true">
-    <div class="sky-fallback" id="sky-fallback"></div>
-    <canvas id="sky-canvas" class="sky-canvas"></canvas>
-    <div class="sky-atmosphere-veil"></div>
-  </div>
-
-  <!-- Interactive 3D Hanging Lanyard Gate: tap card to flip, tap strap to snip & enter -->
-  <div
-    class="lanyard-gate"
-    id="lanyard-gate"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="lanyard-card-name"
-  >
-    <div class="lanyard-atmosphere" aria-hidden="true"></div>
-
-    <div class="lanyard-stage">
-      <div class="lanyard-rig" id="lanyard-rig">
-        <!-- Interactive clickable strap: snip to release card & enter website -->
-        <button
-          type="button"
-          class="lanyard-strap-btn"
-          id="lanyard-strap-btn"
-          aria-label="Potong tali lanyard untuk masuk ke halaman utama"
-        >
-          <span class="strap-segment strap-upper" aria-hidden="true">
-            <span class="strap-weave"></span>
-            <span class="strap-print">QODRIALFAUJA · PASS 01 · KLATEN ·</span>
-          </span>
-
-          <span class="strap-cut-zone" aria-hidden="true">
-            <span class="strap-cut-line"></span>
-            <span class="strap-cut-flash"></span>
-            <span class="strap-sparks">
-              <span class="strap-spark s1"></span>
-              <span class="strap-spark s2"></span>
-              <span class="strap-spark s3"></span>
-              <span class="strap-spark s4"></span>
-              <span class="strap-spark s5"></span>
-              <span class="strap-spark s6"></span>
-            </span>
-            <span class="strap-cut-pill">
-              <svg class="strap-scissors" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="6" r="3"></circle>
-                <circle cx="6" cy="18" r="3"></circle>
-                <line class="scissor-blade-top" x1="20" y1="4" x2="8.12" y2="15.88"></line>
-                <line class="scissor-blade-bot" x1="14.47" y1="14.48" x2="20" y2="20"></line>
-                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-              </svg>
-              <span class="strap-cut-label">Potong tali</span>
-            </span>
-          </span>
-        </button>
-
-        <!-- Falling payload: lower strap stub + metal clasp + 3D flippable ID card -->
-        <div class="lanyard-payload" id="lanyard-payload">
-          <div class="strap-segment strap-lower" aria-hidden="true">
-            <span class="strap-weave"></span>
-            <span class="strap-print">QODRIALFAUJA · PASS 01 ·</span>
-            <span class="strap-fray"></span>
-          </div>
-
-          <div class="lanyard-hardware" aria-hidden="true">
-            <span class="hw-collar"></span>
-            <span class="hw-swivel"></span>
-            <span class="hw-hook"></span>
-            <span class="hw-clip"></span>
-          </div>
-
-          <div class="lanyard-card-scene">
-            <button
-              type="button"
-              class="lanyard-card-btn"
-              id="lanyard-card-btn"
-              aria-pressed="false"
-              aria-label="Ketuk kartu untuk membalik sisi depan dan belakang"
-            >
-              <span class="lanyard-card-rotor" id="lanyard-card-rotor">
-                <!-- FRONT FACE: Web-matched Developer Pass -->
-                <span class="lanyard-face lanyard-front">
-                  <span class="lcard-bg-grid" aria-hidden="true"></span>
-                  <span class="lcard-dusk-glow" aria-hidden="true"></span>
-                  <span class="lcard-slot" aria-hidden="true"></span>
-
-                  <span class="lcard-top">
-                    <span class="lcard-top-left">
-                      <span class="lcard-mono-badge" aria-hidden="true">Q</span>
-                      <span class="lcard-loc">KLATEN · ID</span>
-                    </span>
-                    <span class="lcard-pass-pill">
-                      <span class="lcard-pass-dot" aria-hidden="true"></span>
-                      <span>PASS // 01</span>
-                    </span>
-                  </span>
-
-                  <span class="lcard-hairline" aria-hidden="true"></span>
-
-                  <span class="lcard-backdrop-title" aria-hidden="true">DEVELOPER</span>
-                  <span class="lcard-halo" aria-hidden="true"></span>
-
-                  <span class="lcard-side lcard-side-left" aria-hidden="true">FOMO · PENASARAN · NYOBA · BOSEN</span>
-                  <span class="lcard-side lcard-side-right" aria-hidden="true">QODRIALFAUJA.MY.ID</span>
-
-                  <span class="lcard-portrait-wrap">
-                    <img
-                      class="lcard-portrait"
-                      src="./assets/img/fauzan-portrait.webp"
-                      width="760"
-                      height="1393"
-                      loading="eager"
-                      decoding="sync"
-                      fetchpriority="high"
-                      draggable="false"
-                      alt="Potret Qodri Alfauja (Fauzan)"
-                    >
-                  </span>
-
-                  <span class="lcard-footer">
-                    <span class="lcard-footer-rule" aria-hidden="true"></span>
-                    <span class="lcard-footer-row">
-                      <span class="lcard-identity">
-                        <span class="lcard-role">PELAJAR · DEVELOPER</span>
-                        <span class="lcard-name" id="lanyard-card-name" translate="no">Qodri Alfauja</span>
-                        <span class="lcard-aka" translate="no">Fauzan</span>
-                        <span class="lcard-barcode" aria-hidden="true">
-                          <svg viewBox="0 0 180 18" preserveAspectRatio="none">
-                            <rect x="0" y="0" width="5" height="18" fill="currentColor"/>
-                            <rect x="8" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="13" y="0" width="7" height="18" fill="currentColor"/>
-                            <rect x="24" y="0" width="3" height="18" fill="currentColor"/>
-                            <rect x="30" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="36" y="0" width="6" height="18" fill="currentColor"/>
-                            <rect x="46" y="0" width="9" height="18" fill="currentColor"/>
-                            <rect x="59" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="65" y="0" width="5" height="18" fill="currentColor"/>
-                            <rect x="74" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="80" y="0" width="8" height="18" fill="currentColor"/>
-                            <rect x="92" y="0" width="3" height="18" fill="currentColor"/>
-                            <rect x="99" y="0" width="5" height="18" fill="currentColor"/>
-                            <rect x="108" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="114" y="0" width="9" height="18" fill="currentColor"/>
-                            <rect x="127" y="0" width="4" height="18" fill="currentColor"/>
-                            <rect x="135" y="0" width="2" height="18" fill="currentColor"/>
-                            <rect x="141" y="0" width="7" height="18" fill="currentColor"/>
-                            <rect x="152" y="0" width="3" height="18" fill="currentColor"/>
-                            <rect x="159" y="0" width="6" height="18" fill="currentColor"/>
-                            <rect x="169" y="0" width="4" height="18" fill="currentColor"/>
-                            <rect x="176" y="0" width="4" height="18" fill="currentColor"/>
-                          </svg>
-                        </span>
-                      </span>
-
-                      <span class="lcard-qr-col" aria-hidden="true">
-                        <span class="lcard-qr-box">
-                          <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
-                            <path fill="currentColor" d="M0 0h5v5H0zm1 1v3h3V1zm1 1h1v1H2zm4-2h1v1H6zm2 0h3v3H8zm1 1v1h1V1zM6 2h1v2H6zm3 2h2v1H9zM0 6h1v1H0zm2 0h2v1H2zm3 0h1v2H5zm2 0h2v1H7zm3 0h1v2h-1zM1 7h1v2H1zm3 1h1v1H4zm3 0h2v1H7zM0 9h3v2H0zm1 1v0h1v0zm3-1h2v2H4zm3 1h1v1H7zm2-1h2v2H9z"/>
-                          </svg>
-                        </span>
-                        <span class="lcard-qr-id">ID · 2026</span>
-                      </span>
-                    </span>
-                  </span>
-
-                  <span class="lcard-sheen" aria-hidden="true"></span>
-                </span>
-
-                <!-- BACK FACE: Real Scannable QR & Short Handles -->
-                <span class="lanyard-face lanyard-back">
-                  <span class="lcard-bg-grid" aria-hidden="true"></span>
-                  <span class="lcard-back-glow" aria-hidden="true"></span>
-                  <span class="lcard-slot" aria-hidden="true"></span>
-
-                  <span class="lcard-back-inner">
-                    <span class="lcard-top">
-                      <span class="lcard-top-left">
-                        <span class="lcard-mono-badge" aria-hidden="true">Q</span>
-                        <span class="lcard-loc">DIGITAL CARD</span>
-                      </span>
-                      <span class="lcard-pass-pill">
-                        <span class="lcard-pass-dot" aria-hidden="true"></span>
-                        <span>SCAN ME</span>
-                      </span>
-                    </span>
-
-                    <span class="lcard-hairline lcard-hairline-gold" aria-hidden="true"></span>
-
-                    <span class="lcard-qr-hero">
-                      <span class="lcard-qr-frame" role="img" aria-label="QR Code menuju qodrialfauja.my.id">
-                        <span class="lcard-qr-corner tl" aria-hidden="true"></span>
-                        <span class="lcard-qr-corner tr" aria-hidden="true"></span>
-                        <span class="lcard-qr-corner bl" aria-hidden="true"></span>
-                        <span class="lcard-qr-corner br" aria-hidden="true"></span>
-                        <svg viewBox="0 0 27 27" shape-rendering="crispEdges" aria-hidden="true">
-                          <path stroke="#F5F2EB" d="M1 1.5h7m1 0h3m1 0h2m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m3 0h4m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1M1 9.5h1m3 0h1m1 0h7m4 0h5m2 0h1M2 10.5h1m1 0h1m1 0h1m3 0h8m3 0h2m1 0h1M3 11.5h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h2M1 12.5h1m2 0h1m1 0h1m1 0h1m4 0h1m1 0h2m2 0h1m3 0h2M1 13.5h2m4 0h1m2 0h1m1 0h2m1 0h2m1 0h2m2 0h4M1 14.5h2m2 0h2m1 0h3m2 0h1m1 0h3m3 0h1m2 0h1M4 15.5h2m1 0h1m1 0h2m1 0h1m1 0h3m3 0h4M3 16.5h1m1 0h1m4 0h4m2 0h3m1 0h2m1 0h2M1 17.5h2m3 0h3m4 0h1m3 0h7M9 18.5h1m1 0h2m2 0h1m1 0h1m3 0h1M1 19.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h3m2 0h1m1 0h1m3 0h5M1 21.5h1m1 0h3m1 0h1m1 0h5m3 0h7M1 22.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h3m2 0h3M1 23.5h1m1 0h3m1 0h1m3 0h2m3 0h1m2 0h1m2 0h1m1 0h1M1 24.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h5M1 25.5h7m1 0h1m1 0h3m1 0h2m6 0h3"/>
-                        </svg>
-                      </span>
-                      <span class="lcard-qr-domain" translate="no">qodrialfauja.my.id</span>
-                    </span>
-
-                    <span class="lcard-handles">
-                      <span class="lcard-handle-row">
-                        <span class="lcard-handle-left">
-                          <svg class="lcard-handle-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect>
-                            <circle cx="12" cy="12" r="4.2"></circle>
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
-                          </svg>
-                          <span class="lcard-handle-plat">INSTAGRAM</span>
-                        </span>
-                        <span class="lcard-handle-val" translate="no">@drzanfaja</span>
-                      </span>
-
-                      <span class="lcard-handle-row">
-                        <span class="lcard-handle-left">
-                          <svg class="lcard-handle-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-                          </svg>
-                          <span class="lcard-handle-plat">GITHUB</span>
-                        </span>
-                        <span class="lcard-handle-val" translate="no">qodalf2-svg</span>
-                      </span>
-
-                      <span class="lcard-handle-row">
-                        <span class="lcard-handle-left">
-                          <svg class="lcard-handle-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect>
-                            <path d="M3.5 6.5L12 13l8.5-6.5"></path>
-                          </svg>
-                          <span class="lcard-handle-plat">EMAIL</span>
-                        </span>
-                        <span class="lcard-handle-val" translate="no">qodalf@gmail.com</span>
-                      </span>
-                    </span>
-
-                    <span class="lcard-back-foot">
-                      <span class="lcard-back-serial">
-                        <span class="lcard-pass-dot" aria-hidden="true"></span>
-                        <span>KLATEN · ID · 2026</span>
-                      </span>
-                      <span class="lcard-back-cue">Ketuk untuk balik</span>
-                    </span>
-                  </span>
-
-                  <span class="lcard-sheen" aria-hidden="true"></span>
-                </span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="lanyard-hints" aria-hidden="true">
-      <span class="lanyard-hint-chip">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-          <path d="M3 3v5h5"></path>
-        </svg>
-        <span>Ketuk kartu: balik</span>
-      </span>
-      <span class="lanyard-hint-sep"></span>
-      <span class="lanyard-hint-chip lanyard-hint-gold">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="6" cy="6" r="3"></circle>
-          <circle cx="6" cy="18" r="3"></circle>
-          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
-          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
-          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-        </svg>
-        <span>Ketuk tali: masuk</span>
-      </span>
-    </div>
-  </div>
-
   <header class="site-header" id="atas">
-    <div class="scroll-progress" aria-hidden="true">
-      <span class="scroll-progress-bar" id="scroll-progress-bar"></span>
-    </div>
     <div class="container header-inner">
       <a class="brand" href="#atas" aria-label="Beranda Qodri Alfauja">
-        <span class="brand-monogram" aria-hidden="true">Q</span>
+        <span class="brand-name" translate="no">Qodri Alfauja</span>
         <span class="brand-clock" id="header-clock" aria-label="Waktu Indonesia Barat">--:-- WIB</span>
       </a>
 
@@ -319,18 +32,15 @@
         <a class="nav-link" href="#keahlian">Keahlian</a>
         <a class="nav-link" href="#proyek">Proyek</a>
         <a class="nav-link" href="#kontak">Kontak</a>
-        <button type="button" class="nav-pass-btn" id="reopen-lanyard-desktop" aria-label="Tampilkan kartu lanyard kembali">
-          <span class="nav-pass-dot" aria-hidden="true"></span>
-          <span>Pass</span>
+        <button type="button" class="nav-card-btn" id="open-pass-desktop" aria-haspopup="dialog" aria-controls="pass-modal">
+          Kartu ID
         </button>
       </nav>
 
       <div class="header-mobile-actions">
-        <button type="button" class="nav-pass-btn nav-pass-mobile" id="reopen-lanyard-mobile" aria-label="Tampilkan kartu lanyard kembali">
-          <span class="nav-pass-dot" aria-hidden="true"></span>
-          <span>Pass</span>
+        <button type="button" class="nav-card-btn" id="open-pass-mobile" aria-haspopup="dialog" aria-controls="pass-modal">
+          Kartu ID
         </button>
-
         <button
           type="button"
           class="menu-toggle"
@@ -340,9 +50,9 @@
           aria-label="Buka menu navigasi"
         >
           <span>Menu</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <line x1="3" y1="8" x2="21" y2="8"></line>
-            <line x1="3" y1="16" x2="21" y2="16"></line>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
           </svg>
         </button>
       </div>
@@ -360,135 +70,101 @@
 
   <main id="konten-utama">
     <section class="hero" id="beranda" aria-labelledby="hero-heading">
+      <div class="hero-sky-layer" aria-hidden="true">
+        <div class="sky-fallback"></div>
+        <canvas id="sky-canvas" class="sky-canvas"></canvas>
+        <div class="sky-top-scrim"></div>
+      </div>
+
       <div class="container hero-layout">
-        <div class="hero-content">
-          <div class="hero-dateline">
-            <span id="wib-greeting">Selamat malam dari Klaten</span>
-            <span class="dateline-time">
-              <span id="wib-date">Memuat tanggal…</span>
-              <span class="dateline-clock" id="wib-clock">--:--:-- WIB</span>
-            </span>
-          </div>
+        <div class="hero-meta-row">
+          <span>Klaten, Jawa Tengah</span>
+          <span class="hero-meta-time">
+            <span id="wib-date">Memuat tanggal...</span>
+            <span class="hero-clock" id="wib-clock">--:--:-- WIB</span>
+          </span>
+        </div>
 
-          <div class="hero-title-row">
-            <div class="hero-monogram" role="img" aria-label="Inisial Q untuk Qodri Alfauja">Q</div>
-            <h1 id="hero-heading" class="hero-title" translate="no">
-              Qodri Alfauja
-              <span class="hero-aka">Fauzan</span>
-            </h1>
-          </div>
+        <div class="hero-main">
+          <h1 id="hero-heading" class="hero-title" translate="no">
+            Qodri Alfauja
+            <span class="hero-aka">Fauzan</span>
+          </h1>
 
-          <div class="hero-subrow">
-            <p class="hero-role">
-              Pelajar di Klaten, berputar di siklus
-              <span class="typewriter-wrap">
-                <span class="typewriter-text" id="typewriter-text">fomo</span><span class="typewriter-cursor" aria-hidden="true"></span>
-              </span>
-              <span class="sr-only">(fomo, penasaran, nyoba, bosen)</span>
+          <div class="hero-foot">
+            <p class="hero-lead">
+              Pelajar di Klaten. Siklus tetap: fomo, penasaran, nyoba, bosen.
             </p>
-
-            <div class="hero-controls">
-              <a class="hero-scroll-link" href="#tentang">
-                <span>Gulir ke bawah</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <polyline points="19 12 12 19 5 12"></polyline>
-                </svg>
-              </a>
-            </div>
+            <a class="hero-jump" href="#tentang">
+              <span>Baca profil</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="18 13 12 19 6 13"></polyline>
+              </svg>
+            </a>
           </div>
         </div>
       </div>
 
-      <!-- Multi-layer Klaten & Merapi parallax scenery transitioning cleanly into #tentang -->
-      <div class="hero-scenery" aria-hidden="true">
-        <div class="hero-motes">
-          <span class="mote mote-1"></span>
-          <span class="mote mote-2"></span>
-          <span class="mote mote-3"></span>
-          <span class="mote mote-4"></span>
-          <span class="mote mote-5"></span>
-          <span class="mote mote-6"></span>
-        </div>
-
-        <svg class="scenery-layer scenery-far" data-parallax="0.14" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 264 Q140 226 280 242 Q430 210 555 186 L678 76 Q720 38 762 76 L888 180 Q1010 162 1135 208 Q1285 190 1440 232 L1440 340 L0 340 Z"/>
+      <div class="hero-horizon" aria-hidden="true">
+        <svg class="horizon-ridge horizon-far" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 198 Q180 162 365 178 Q520 148 638 122 L722 46 Q748 24 774 46 L868 126 Q1025 118 1190 154 Q1320 144 1440 168 L1440 240 L0 240 Z"/>
         </svg>
-
-        <svg class="scenery-layer scenery-mid" data-parallax="0.24" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 168 Q165 118 340 152 Q515 182 690 138 Q865 94 1055 142 Q1245 182 1440 128 L1440 260 L0 260 Z"/>
-          <g class="village-lights">
-            <circle cx="578" cy="180" r="2.2"/>
-            <circle cx="614" cy="188" r="1.7"/>
-            <circle cx="648" cy="176" r="2.5"/>
-            <circle cx="690" cy="168" r="1.9"/>
-            <circle cx="726" cy="182" r="2.4"/>
-            <circle cx="764" cy="174" r="1.8"/>
-            <circle cx="808" cy="186" r="2.1"/>
-            <circle cx="854" cy="178" r="1.6"/>
-          </g>
+        <svg class="horizon-ridge horizon-mid" viewBox="0 0 1440 170" preserveAspectRatio="none">
+          <path d="M0 112 Q210 74 440 102 Q690 132 940 86 Q1200 54 1440 94 L1440 170 L0 170 Z"/>
         </svg>
-
-        <svg class="scenery-layer scenery-near" data-parallax="0.34" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 92 Q220 42 465 82 Q720 122 985 66 Q1220 26 1440 76 L1440 200 L0 200 Z"/>
+        <svg class="horizon-ridge horizon-paper" viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path d="M0 52 Q280 18 590 48 Q910 78 1200 32 Q1340 14 1440 30 L1440 110 L0 110 Z"/>
         </svg>
       </div>
     </section>
 
-    <div class="stage-surface">
+    <div class="paper-sheet">
       <section class="section section-about" id="tentang" aria-labelledby="tentang-heading">
         <div class="container">
-          <header class="section-head">
-            <h2 id="tentang-heading" class="section-title" data-word-reveal aria-label="Sedikit tentang Fauzan">
-              Sedikit tentang <span class="rn-highlight" data-rn-type="underline" translate="no">Fauzan</span>
-            </h2>
-          </header>
+          <div class="about-layout">
+            <div class="about-text-col">
+              <h2 id="tentang-heading" class="section-title">Tentang Fauzan</h2>
 
-          <div class="about-stage" data-motion-group>
-            <div class="about-copy-col">
-              <article class="glass-panel spotlight-card about-bio" data-motion-card>
-                <p class="bio-prose">
-                  gw anak yang bisa dibilang fomo. liat hal baru dikit aja langsung penasaran, dan langsung pengen nyobain. niatnya gabut doang, eh malah keterusan sampe lupa waktu. tapi ya gitu, sekalinya bosen langsung gw tinggalin. ntar juga nemu hal baru lagi yang bikin penasaran, terus siklusnya keulang deh..
-                </p>
-              </article>
+              <p class="bio-prose">
+                gw anak yang bisa dibilang fomo. liat hal baru dikit aja langsung penasaran, dan langsung pengen nyobain. niatnya gabut doang, eh malah keterusan sampe lupa waktu. tapi ya gitu, sekalinya bosen langsung gw tinggalin. ntar juga nemu hal baru lagi yang bikin penasaran, terus siklusnya keulang deh..
+              </p>
 
-              <dl class="glass-panel spotlight-card facts-ledger" data-motion-card>
-                <div class="ledger-row">
+              <dl class="facts-table">
+                <div class="fact-item">
                   <dt>Panggilan</dt>
                   <dd translate="no">Fauzan</dd>
                 </div>
-                <div class="ledger-row">
+                <div class="fact-item">
                   <dt>Domisili</dt>
-                  <dd>Klaten</dd>
+                  <dd>Klaten, Jawa Tengah</dd>
                 </div>
-                <div class="ledger-row">
+                <div class="fact-item">
                   <dt>Status</dt>
                   <dd>Pelajar</dd>
                 </div>
-                <div class="ledger-row ledger-row-wide">
+                <div class="fact-item">
                   <dt>Hobi</dt>
                   <dd>Mengulik dan mempelajari hal hal yang gw belum tau</dd>
                 </div>
               </dl>
             </div>
 
-            <figure class="about-visual-frame glass-panel spotlight-card" data-motion-card data-parallax-card>
-              <div class="about-art-wrap">
+            <figure class="portrait-figure">
+              <div class="portrait-stage">
                 <img
-                  class="about-art-img"
-                  src="./assets/img/about-klaten.webp"
-                  width="960"
-                  height="720"
-                  loading="lazy"
+                  class="portrait-img"
+                  src="./assets/img/fauzan-portrait.webp"
+                  width="760"
+                  height="1393"
+                  fetchpriority="high"
                   decoding="async"
-                  alt="Ilustrasi meja belajar malam menghadap jendela dengan siluet Gunung Merapi di Klaten"
+                  alt="Potret Qodri Alfauja (Fauzan)"
                 >
-                <div class="about-lamp-glow" aria-hidden="true"></div>
-                <div class="about-art-vignette" aria-hidden="true"></div>
               </div>
-              <figcaption class="about-art-caption">
-                <span class="caption-mono">Klaten, Jawa Tengah</span>
-                <span class="caption-note">Meja malam tempat eksperimen baru dimulai.</span>
+              <figcaption class="portrait-caption">
+                <span translate="no">Qodri Alfauja</span>
+                <span class="caption-loc">Klaten, ID</span>
               </figcaption>
             </figure>
           </div>
@@ -497,366 +173,169 @@
 
       <section class="section section-skills" id="keahlian" aria-labelledby="keahlian-heading">
         <div class="container">
-          <header class="section-head section-head-with-lottie">
-            <h2 id="keahlian-heading" class="section-title" data-word-reveal aria-label="Keahlian yang biasa dikulik">
-              Keahlian yang biasa <span class="rn-highlight" data-rn-type="highlight">dikulik</span>
-            </h2>
-            <div class="section-lottie-badge">
-              <div
-                class="lottie-stage"
-                id="skills-lottie"
-                role="img"
-                aria-label="Animasi orbit eksplorasi keahlian yang berputar pelan"
-              ></div>
-              <span class="lottie-caption">Siklus eksplorasi</span>
-            </div>
-          </header>
-
-          <div class="deck-shell" id="skills-deck" data-motion-group>
-            <div class="deck-meta-bar" data-motion-card>
-              <span class="deck-counter" id="deck-counter" aria-live="polite">01 / 03</span>
-              <span class="deck-hint" id="deck-hint">Ketuk kartu tengah untuk membalik</span>
-            </div>
-
-            <div class="deck-viewport" id="deck-viewport" data-motion-card tabindex="0" aria-label="Karusel kartu 3D keahlian. Gunakan panah kiri dan kanan untuk berpindah kartu.">
-              <article class="deck-slot" data-deck-slot="0" data-pos="center">
-                <button
-                  type="button"
-                  class="flip-card"
-                  data-flip-card="0"
-                  aria-pressed="false"
-                  aria-label="Kartu 1 dari 3: Vibe Coding. Ketuk untuk membalik kartu."
-                >
-                  <span class="flip-card-inner">
-                    <span class="card-face card-back" aria-hidden="true">
-                      <span class="card-ornament-frame">
-                        <span class="card-back-num">01</span>
-                        <svg class="card-crest" viewBox="0 0 140 180" fill="none">
-                          <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
-                          <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
-                        </svg>
-                        <span class="card-back-cue">Ketuk untuk buka</span>
-                      </span>
-                    </span>
-
-                    <span class="card-face card-front">
-                      <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-vibecoding.webp"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi lapisan kaca geometris melayang untuk Vibe Coding"
-                        >
-                      </span>
-                      <span class="card-front-body">
-                        <span class="card-front-kicker">01 &middot; Eksplorasi Kode</span>
-                        <h3 class="card-front-title" translate="no">Vibe Coding</h3>
-                        <p class="card-front-desc">
-                          Mengoprek dan membangun ide aplikasi atau skrip secara cepat lewat iterasi langsung bersama alat bantu pemrograman.
-                        </p>
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              </article>
-
-              <article class="deck-slot" data-deck-slot="1" data-pos="next">
-                <button
-                  type="button"
-                  class="flip-card"
-                  data-flip-card="1"
-                  aria-pressed="false"
-                  aria-label="Kartu 2 dari 3: Prompting. Ketuk untuk membalik kartu."
-                >
-                  <span class="flip-card-inner">
-                    <span class="card-face card-back" aria-hidden="true">
-                      <span class="card-ornament-frame">
-                        <span class="card-back-num">02</span>
-                        <svg class="card-crest" viewBox="0 0 140 180" fill="none">
-                          <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
-                          <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
-                        </svg>
-                        <span class="card-back-cue">Ketuk untuk buka</span>
-                      </span>
-                    </span>
-
-                    <span class="card-face card-front">
-                      <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-prompting.svg"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi prisma cahaya yang memecah berkas emas menjadi konstelasi untuk Prompting"
-                        >
-                      </span>
-                      <span class="card-front-body">
-                        <span class="card-front-kicker">02 &middot; Arah Instruksi</span>
-                        <h3 class="card-front-title" translate="no">Prompting</h3>
-                        <p class="card-front-desc">
-                          Menyusun instruksi yang terarah agar keluaran model AI akurat dan siap langsung dipakai.
-                        </p>
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              </article>
-
-              <article class="deck-slot" data-deck-slot="2" data-pos="prev">
-                <button
-                  type="button"
-                  class="flip-card"
-                  data-flip-card="2"
-                  aria-pressed="false"
-                  aria-label="Kartu 3 dari 3: Pengetahuan Dasar Teknik Kendaraan Ringan. Ketuk untuk membalik kartu."
-                >
-                  <span class="flip-card-inner">
-                    <span class="card-face card-back" aria-hidden="true">
-                      <span class="card-ornament-frame">
-                        <span class="card-back-num">03</span>
-                        <svg class="card-crest" viewBox="0 0 140 180" fill="none">
-                          <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
-                          <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
-                        </svg>
-                        <span class="card-back-cue">Ketuk untuk buka</span>
-                      </span>
-                    </span>
-
-                    <span class="card-face card-front">
-                      <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-tkr.svg"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi piston mesin dan roda gigi presisi untuk Teknik Kendaraan Ringan"
-                        >
-                      </span>
-                      <span class="card-front-body">
-                        <span class="card-front-kicker">03 &middot; Otomotif</span>
-                        <h3 class="card-front-title">Pengetahuan Dasar Teknik Kendaraan Ringan</h3>
-                        <p class="card-front-desc">
-                          Memahami dasar komponen, perawatan, dan sistem kerja kendaraan ringan di bidang otomotif.
-                        </p>
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              </article>
-            </div>
-
-            <div class="deck-controls" aria-label="Navigasi kartu keahlian">
-              <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Kartu sebelumnya">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-                <span>Sebelumnya</span>
-              </button>
-
-              <div class="deck-dots" role="tablist" aria-label="Pilih kartu keahlian">
-                <button type="button" class="deck-dot is-active" data-deck-dot="0" role="tab" aria-selected="true" aria-label="Kartu 1: Vibe Coding"></button>
-                <button type="button" class="deck-dot" data-deck-dot="1" role="tab" aria-selected="false" aria-label="Kartu 2: Prompting"></button>
-                <button type="button" class="deck-dot" data-deck-dot="2" role="tab" aria-selected="false" aria-label="Kartu 3: Teknik Kendaraan Ringan"></button>
-              </div>
-
-              <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Kartu berikutnya">
-                <span>Berikutnya</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
+          <div class="section-intro">
+            <h2 id="keahlian-heading" class="section-title">Yang biasa dikulik</h2>
+            <p class="section-note">Tiga hal yang paling sering dikerjakan dan dipelajari belakangan ini.</p>
           </div>
+
+          <ul class="skill-index">
+            <li class="skill-row">
+              <span class="skill-tag">Kode</span>
+              <h3 class="skill-name" translate="no">Vibe Coding</h3>
+              <p class="skill-desc">
+                Mengoprek dan membangun ide aplikasi atau skrip secara cepat lewat iterasi langsung bersama alat bantu pemrograman.
+              </p>
+            </li>
+
+            <li class="skill-row">
+              <span class="skill-tag">Instruksi AI</span>
+              <h3 class="skill-name" translate="no">Prompting</h3>
+              <p class="skill-desc">
+                Menyusun instruksi yang terarah agar keluaran model AI akurat dan siap langsung dipakai.
+              </p>
+            </li>
+
+            <li class="skill-row">
+              <span class="skill-tag">Otomotif</span>
+              <h3 class="skill-name">Pengetahuan Dasar Teknik Kendaraan Ringan</h3>
+              <p class="skill-desc">
+                Memahami dasar komponen, perawatan, dan sistem kerja kendaraan ringan di bidang otomotif.
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 
       <section class="section section-projects" id="proyek" aria-labelledby="proyek-heading">
         <div class="container">
-          <header class="section-head">
-            <h2 id="proyek-heading" class="section-title" data-word-reveal aria-label="Proyek yang sedang dibangun">
-              Proyek yang sedang <span class="rn-highlight" data-rn-type="underline">dibangun</span>
-            </h2>
-          </header>
+          <div class="section-intro">
+            <h2 id="proyek-heading" class="section-title">Proyek</h2>
+            <p class="section-note">Eksperimen yang masih jalan dan arsip kecil yang sempat dibangun.</p>
+          </div>
 
-          <div class="projects-showcase" data-motion-group>
-            <article class="spotlight-feature glass-panel spotlight-card" data-motion-card>
-              <div class="feature-copy-col">
-                <div class="project-top">
-                  <span class="status-tag" aria-label="Status proyek: In Progress">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span>In Progress</span>
-                  </span>
-                </div>
-                <h3 class="feature-title" translate="no">Velamare</h3>
-                <p class="feature-desc">
-                  Aplikasi pemutar musik Android berbasis Kotlin, Jetpack Compose, dan ExoPlayer dengan dukungan lirik sinkron serta pemutaran offline dan online.
-                </p>
-                <ul class="stack-list" aria-label="Teknologi Velamare">
-                  <li translate="no">Kotlin</li>
-                  <li translate="no">Jetpack Compose</li>
-                  <li translate="no">ExoPlayer</li>
-                </ul>
-                <div class="feature-cta-row">
-                  <a
-                    class="feature-cta-btn"
-                    href="https://github.com/qodalf2-svg/vela"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span translate="no">Lihat repo Velamare</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="8 7 17 7 17 16"></polyline>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              <div class="feature-art-stage" data-tilt-frame>
-                <div class="feature-art-frame">
-                  <img
-                    class="feature-art-img"
-                    src="./assets/img/velamare-showcase.svg"
-                    width="600"
-                    height="760"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Karya visual atmosferik Velamare dengan gelombang suara emas di atas laut malam"
-                  >
-                  <div class="feature-art-glow" aria-hidden="true"></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="glass-panel spotlight-card project-secondary" data-motion-card data-motion-interactive>
-              <div class="project-secondary-copy">
-                <h3 class="project-title" translate="no">Scrape Collection</h3>
-                <p class="project-desc">
-                  Kumpulan modul scraper Node.js hasil eksperimen untuk mengambil data dari berbagai layanan game dan utilitas web.
-                </p>
+          <article class="project-featured">
+            <div class="project-featured-header">
+              <div class="project-featured-title-group">
+                <h3 class="project-featured-name" translate="no">Velamare</h3>
+                <span class="project-status">Sedang dikerjakan &middot; Android</span>
               </div>
               <a
-                class="project-link"
-                href="https://github.com/qodalf2-svg/scrape"
+                class="project-primary-link"
+                href="https://github.com/qodalf2-svg/vela"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span translate="no">github.com/qodalf2-svg/scrape</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <span>Buka repo di GitHub</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="7" y1="17" x2="17" y2="7"></line>
                   <polyline points="8 7 17 7 17 16"></polyline>
                 </svg>
               </a>
-            </article>
-          </div>
+            </div>
+
+            <figure class="project-media">
+              <img
+                class="project-media-img"
+                src="./assets/img/velamare-ui.webp"
+                width="1400"
+                height="817"
+                loading="lazy"
+                decoding="async"
+                alt="Tampilan layar aplikasi pemutar musik Android Velamare: halaman utama dan pemutar adaptif per genre"
+              >
+            </figure>
+
+            <div class="project-featured-foot">
+              <p class="project-featured-desc">
+                Aplikasi pemutar musik Android berbasis Kotlin, Jetpack Compose, dan ExoPlayer dengan dukungan lirik sinkron serta pemutaran offline dan online.
+              </p>
+              <ul class="stack-list" aria-label="Teknologi Velamare">
+                <li translate="no">Kotlin</li>
+                <li translate="no">Jetpack Compose</li>
+                <li translate="no">ExoPlayer</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="project-compact">
+            <div class="project-compact-body">
+              <h3 class="project-compact-name" translate="no">Scrape Collection</h3>
+              <p class="project-compact-desc">
+                Kumpulan modul scraper Node.js hasil eksperimen untuk mengambil data dari berbagai layanan game dan utilitas web.
+              </p>
+            </div>
+            <a
+              class="project-compact-link"
+              href="https://github.com/qodalf2-svg/scrape"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span translate="no">github.com/qodalf2-svg/scrape</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="8 7 17 7 17 16"></polyline>
+              </svg>
+            </a>
+          </article>
         </div>
       </section>
 
       <section class="section section-contact" id="kontak" aria-labelledby="kontak-heading">
         <div class="container">
-          <header class="section-head">
-            <h2 id="kontak-heading" class="section-title" data-word-reveal aria-label="Kontak untuk ngobrol">
-              Kontak untuk <span class="rn-highlight" data-rn-type="circle">ngobrol</span>
-            </h2>
-          </header>
+          <div class="contact-layout">
+            <div class="contact-intro">
+              <h2 id="kontak-heading" class="section-title">Kontak</h2>
+              <p class="section-note">Kalau mau ngobrol soal proyek, kode, atau hal acak lainnya, langsung hubungi lewat salah satu jalur ini.</p>
+            </div>
 
-          <div class="contact-grid" data-motion-group>
-            <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
-              href="https://github.com/qodalf2-svg"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Kunjungi GitHub qodalf2-svg"
-            >
-              <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-                </svg>
-              </span>
-              <span class="contact-info">
-                <span class="contact-label" translate="no">GitHub</span>
-                <span class="contact-value" translate="no">qodalf2-svg</span>
-              </span>
-            </a>
-
-            <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
-              href="https://instagram.com/drzanfaja"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Kunjungi Instagram drzanfaja"
-            >
-              <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect>
-                  <circle cx="12" cy="12" r="4.2"></circle>
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
-                </svg>
-              </span>
-              <span class="contact-info">
-                <span class="contact-label" translate="no">Instagram</span>
-                <span class="contact-value" translate="no">@drzanfaja</span>
-              </span>
-            </a>
-
-            <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
-              href="https://wa.me/6285933887116"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Hubungi lewat WhatsApp 6285933887116"
-            >
-              <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/>
-                </svg>
-              </span>
-              <span class="contact-info">
-                <span class="contact-label" translate="no">WhatsApp</span>
-                <span class="contact-value">+62 859-3388-7116</span>
-              </span>
-            </a>
-
-            <div class="glass-panel spotlight-card contact-row contact-email-row" data-motion-card data-motion-interactive>
+            <div class="contact-directory">
               <a
-                class="contact-email-link"
-                href="mailto:qodalf@gmail.com"
-                aria-label="Kirim email ke qodalf@gmail.com"
+                class="contact-entry"
+                href="https://github.com/qodalf2-svg"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Kunjungi GitHub qodalf2-svg"
               >
-                <span class="social-mark" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect>
-                    <path d="M3.5 6.5L12 13l8.5-6.5"></path>
-                  </svg>
-                </span>
-                <span class="contact-info">
-                  <span class="contact-label">Email</span>
-                  <span class="contact-value" translate="no">qodalf@gmail.com</span>
-                </span>
+                <span class="contact-platform" translate="no">GitHub</span>
+                <span class="contact-handle" translate="no">qodalf2-svg</span>
               </a>
-              <button type="button" class="copy-email-btn" id="copy-email-btn">Salin</button>
+
+              <a
+                class="contact-entry"
+                href="https://instagram.com/drzanfaja"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Kunjungi Instagram drzanfaja"
+              >
+                <span class="contact-platform" translate="no">Instagram</span>
+                <span class="contact-handle" translate="no">@drzanfaja</span>
+              </a>
+
+              <a
+                class="contact-entry"
+                href="https://wa.me/6285933887116"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Hubungi lewat WhatsApp 6285933887116"
+              >
+                <span class="contact-platform" translate="no">WhatsApp</span>
+                <span class="contact-handle">+62 859-3388-7116</span>
+              </a>
+
+              <div class="contact-entry contact-entry-email">
+                <a
+                  class="contact-email-anchor"
+                  href="mailto:qodalf@gmail.com"
+                  aria-label="Kirim email ke qodalf@gmail.com"
+                >
+                  <span class="contact-platform">Email</span>
+                  <span class="contact-handle" translate="no">qodalf@gmail.com</span>
+                </a>
+                <button type="button" class="copy-email-btn" id="copy-email-btn">Salin</button>
+              </div>
+              <p class="status-feedback" id="copy-email-feedback" role="status" aria-live="polite"></p>
             </div>
           </div>
-          <p class="status-feedback" id="copy-email-feedback" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -870,22 +349,113 @@
     </div>
   </main>
 
-  <aside class="audio-pill glass-panel" aria-label="Musik latar Bertaut oleh Nadin Amizah">
+  <!-- On-demand flippable ID Card dialog (opened from header "Kartu ID", never blocks initial view) -->
+  <div
+    class="pass-modal"
+    id="pass-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pass-card-name"
+    hidden
+  >
+    <div class="pass-backdrop" id="pass-backdrop"></div>
+    <div class="pass-dialog-shell">
+      <div class="pass-toolbar">
+        <span class="pass-toolbar-hint">Ketuk kartu untuk balik ke QR</span>
+        <button type="button" class="pass-close-btn" id="close-pass-btn" aria-label="Tutup kartu ID">
+          Tutup
+        </button>
+      </div>
+
+      <div class="pass-card-scene">
+        <button
+          type="button"
+          class="pass-card-btn"
+          id="pass-card-btn"
+          aria-pressed="false"
+          aria-label="Ketuk kartu untuk membalik sisi depan dan belakang"
+        >
+          <span class="pass-card-rotor" id="pass-card-rotor">
+            <span class="pass-face pass-front">
+              <span class="pcard-head">
+                <span class="pcard-kicker" translate="no">QODRIALFAUJA.MY.ID</span>
+                <span class="pcard-year">KLATEN &middot; 2026</span>
+              </span>
+
+              <span class="pcard-photo-box">
+                <img
+                  class="pcard-portrait"
+                  src="./assets/img/fauzan-portrait.webp"
+                  width="760"
+                  height="1393"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  alt="Potret Qodri Alfauja (Fauzan)"
+                >
+              </span>
+
+              <span class="pcard-foot">
+                <span class="pcard-identity">
+                  <span class="pcard-name" id="pass-card-name" translate="no">Qodri Alfauja</span>
+                  <span class="pcard-aka" translate="no">Fauzan &middot; Pelajar</span>
+                </span>
+                <span class="pcard-cue">Balik kartu</span>
+              </span>
+            </span>
+
+            <span class="pass-face pass-back">
+              <span class="pcard-head">
+                <span class="pcard-kicker">PINDAI QR</span>
+                <span class="pcard-year" translate="no">ID &middot; 2026</span>
+              </span>
+
+              <span class="pcard-qr-wrap">
+                <span class="pcard-qr-frame" role="img" aria-label="QR Code menuju qodrialfauja.my.id">
+                  <svg viewBox="0 0 27 27" shape-rendering="crispEdges" aria-hidden="true">
+                    <path stroke="#141c27" d="M1 1.5h7m1 0h3m1 0h2m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m3 0h4m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1M1 9.5h1m3 0h1m1 0h7m4 0h5m2 0h1M2 10.5h1m1 0h1m1 0h1m3 0h8m3 0h2m1 0h1M3 11.5h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h2M1 12.5h1m2 0h1m1 0h1m1 0h1m4 0h1m1 0h2m2 0h1m3 0h2M1 13.5h2m4 0h1m2 0h1m1 0h2m1 0h2m1 0h2m2 0h4M1 14.5h2m2 0h2m1 0h3m2 0h1m1 0h3m3 0h1m2 0h1M4 15.5h2m1 0h1m1 0h2m1 0h1m1 0h3m3 0h4M3 16.5h1m1 0h1m4 0h4m2 0h3m1 0h2m1 0h2M1 17.5h2m3 0h3m4 0h1m3 0h7M9 18.5h1m1 0h2m2 0h1m1 0h1m3 0h1M1 19.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h3m2 0h1m1 0h1m3 0h5M1 21.5h1m1 0h3m1 0h1m1 0h5m3 0h7M1 22.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h3m2 0h3M1 23.5h1m1 0h3m1 0h1m3 0h2m3 0h1m2 0h1m2 0h1m1 0h1M1 24.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h5M1 25.5h7m1 0h1m1 0h3m1 0h2m6 0h3"/>
+                  </svg>
+                </span>
+                <span class="pcard-qr-url" translate="no">qodrialfauja.my.id</span>
+              </span>
+
+              <span class="pcard-handles">
+                <span class="pcard-handle-row">
+                  <span>Instagram</span>
+                  <span translate="no">@drzanfaja</span>
+                </span>
+                <span class="pcard-handle-row">
+                  <span>GitHub</span>
+                  <span translate="no">qodalf2-svg</span>
+                </span>
+                <span class="pcard-handle-row">
+                  <span>Email</span>
+                  <span translate="no">qodalf@gmail.com</span>
+                </span>
+              </span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="audio-bar" aria-label="Musik latar Bertaut oleh Nadin Amizah">
     <audio id="bg-audio" preload="metadata" loop>
       <source src="./assets/audio/bertaut.mp3" type="audio/mpeg">
     </audio>
 
     <button
       type="button"
-      class="audio-toggle-btn"
+      class="audio-play-btn"
       id="audio-play-btn"
       aria-label="Putar Bertaut oleh Nadin Amizah"
       aria-pressed="false"
     >
-      <svg class="audio-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg class="audio-icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M7.5 5.25L18.75 12 7.5 18.75V5.25z"></path>
       </svg>
-      <svg class="audio-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+      <svg class="audio-icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
         <rect x="6.5" y="5" width="3.8" height="14" rx="1"></rect>
         <rect x="13.7" y="5" width="3.8" height="14" rx="1"></rect>
       </svg>
@@ -893,7 +463,7 @@
 
     <div class="audio-meta">
       <span class="audio-track" translate="no">Bertaut, Nadin Amizah</span>
-      <span class="audio-sub" id="audio-status" aria-live="polite">Mulai saat digulir</span>
+      <span class="audio-sub" id="audio-status" aria-live="polite">Putar atau gulir</span>
     </div>
 
     <button
@@ -903,28 +473,22 @@
       aria-label="Bisukan musik"
       aria-pressed="false"
     >
-      <svg id="audio-vol-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg id="audio-vol-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
       </svg>
-      <svg id="audio-vol-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+      <svg id="audio-vol-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <line x1="22" y1="9" x2="16" y2="15"></line>
         <line x1="16" y1="9" x2="22" y2="15"></line>
       </svg>
     </button>
 
-    <div class="audio-progress-line" aria-hidden="true">
+    <div class="audio-progress" aria-hidden="true">
       <span class="audio-progress-fill" id="audio-progress-fill"></span>
     </div>
   </aside>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/motion@12.23.24/dist/motion.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js" defer></script>
-  <script src="./script.js?v=6" defer></script>
+  <script src="./script.js?v=7" defer></script>
 </body>
 </html>
