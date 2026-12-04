@@ -6,63 +6,63 @@
 
   const SKY_META = {
     pagi: {
-      themeColor: "#3b72b4",
-      greeting: "Selamat pagi, langit cerah di atas Klaten",
+      themeColor: "#2d62a4",
+      greeting: "Selamat pagi dari Klaten",
       params: {
-        zenith: [0.15, 0.42, 0.78],
-        horizon: [0.96, 0.8, 0.62],
+        zenith: [0.13, 0.39, 0.76],
+        horizon: [0.95, 0.78, 0.61],
         sunColor: [1.0, 0.92, 0.74],
         cloudLit: [1.0, 0.97, 0.91],
-        cloudShadow: [0.44, 0.54, 0.7],
-        sunDir: [0.54, 0.44, 0.72],
+        cloudShadow: [0.38, 0.49, 0.66],
+        sunDir: [0.46, 0.48, 0.75],
         starAmount: 0.0,
-        beamStrength: 0.48,
-        cloudDensity: 0.6
+        beamStrength: 0.45,
+        cloudDensity: 0.64
       }
     },
     siang: {
-      themeColor: "#1656a0",
-      greeting: "Selamat siang, sedang menatap langit dari Klaten",
+      themeColor: "#134d95",
+      greeting: "Selamat siang dari Klaten",
       params: {
-        zenith: [0.05, 0.28, 0.72],
-        horizon: [0.58, 0.82, 0.99],
+        zenith: [0.05, 0.27, 0.7],
+        horizon: [0.56, 0.81, 0.98],
         sunColor: [1.0, 0.98, 0.91],
         cloudLit: [1.0, 1.0, 1.0],
-        cloudShadow: [0.36, 0.52, 0.74],
-        sunDir: [0.22, 0.76, 0.61],
+        cloudShadow: [0.34, 0.5, 0.72],
+        sunDir: [0.22, 0.74, 0.63],
         starAmount: 0.0,
-        beamStrength: 0.34,
+        beamStrength: 0.32,
         cloudDensity: 0.68
       }
     },
     sore: {
-      themeColor: "#2e2a3b",
-      greeting: "Selamat sore, senja mulai turun di langit Klaten",
+      themeColor: "#221719",
+      greeting: "Selamat sore dari Klaten",
       params: {
-        zenith: [0.09, 0.16, 0.34],
-        horizon: [0.95, 0.5, 0.26],
-        sunColor: [1.0, 0.73, 0.38],
-        cloudLit: [1.0, 0.77, 0.5],
-        cloudShadow: [0.2, 0.17, 0.28],
-        sunDir: [-0.52, 0.36, 0.77],
-        starAmount: 0.18,
+        zenith: [0.08, 0.14, 0.32],
+        horizon: [0.93, 0.47, 0.24],
+        sunColor: [1.0, 0.72, 0.38],
+        cloudLit: [1.0, 0.76, 0.5],
+        cloudShadow: [0.18, 0.15, 0.26],
+        sunDir: [-0.46, 0.42, 0.78],
+        starAmount: 0.2,
         beamStrength: 0.55,
         cloudDensity: 0.66
       }
     },
     malam: {
-      themeColor: "#050b16",
-      greeting: "Selamat malam, menatap bintang dari Klaten",
+      themeColor: "#08111f",
+      greeting: "Selamat malam dari Klaten",
       params: {
-        zenith: [0.015, 0.038, 0.095],
-        horizon: [0.07, 0.15, 0.29],
-        sunColor: [0.82, 0.91, 1.0],
-        cloudLit: [0.32, 0.44, 0.62],
-        cloudShadow: [0.035, 0.065, 0.13],
-        sunDir: [-0.36, 0.66, 0.66],
+        zenith: [0.014, 0.036, 0.092],
+        horizon: [0.068, 0.145, 0.28],
+        sunColor: [0.84, 0.92, 1.0],
+        cloudLit: [0.34, 0.46, 0.64],
+        cloudShadow: [0.032, 0.06, 0.125],
+        sunDir: [-0.34, 0.66, 0.67],
         starAmount: 1.0,
-        beamStrength: 0.22,
-        cloudDensity: 0.52
+        beamStrength: 0.24,
+        cloudDensity: 0.56
       }
     }
   };
@@ -77,13 +77,9 @@
     }).formatToParts(date);
 
     const map = {};
-    for (const part of parts) {
-      map[part.type] = part.value;
-    }
+    for (const part of parts) map[part.type] = part.value;
     return {
       hour: parseInt(map.hour || "12", 10),
-      minute: map.minute || "00",
-      second: map.second || "00",
       hhmm: `${map.hour || "12"}:${map.minute || "00"}`,
       hhmmss: `${map.hour || "12"}:${map.minute || "00"}:${map.second || "00"}`
     };
@@ -104,62 +100,53 @@
     year: "numeric"
   });
 
-  let skySelection = "auto";
-  let activePhase = "siang";
-
+  let activePhase = "";
   const greetingEl = document.getElementById("wib-greeting");
   const dateEl = document.getElementById("wib-date");
   const clockEl = document.getElementById("wib-clock");
   const headerClockEl = document.getElementById("header-clock");
   const yearEl = document.getElementById("year");
   const themeColorMeta = document.getElementById("meta-theme-color");
-  const skyChips = Array.from(document.querySelectorAll("[data-sky-select]"));
 
   function applySkyPhase(phase) {
-    activePhase = SKY_META[phase] ? phase : "siang";
+    const next = SKY_META[phase] ? phase : "malam";
+    if (next === activePhase) return;
+    activePhase = next;
     document.documentElement.setAttribute("data-sky", activePhase);
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute("content", SKY_META[activePhase].themeColor);
-    }
-    if (greetingEl) {
-      greetingEl.textContent = SKY_META[activePhase].greeting;
-    }
-    if (skyRenderer) {
-      skyRenderer.setTargetPhase(activePhase);
-    }
+    if (themeColorMeta) themeColorMeta.setAttribute("content", SKY_META[activePhase].themeColor);
+    if (greetingEl) greetingEl.textContent = SKY_META[activePhase].greeting;
+    if (skyRenderer) skyRenderer.setTargetPhase(activePhase);
   }
 
   function updateClock() {
     const now = new Date();
     const wib = getWibParts(now);
-    const detectedPhase = getPhaseFromHour(wib.hour);
+    const phase = getPhaseFromHour(wib.hour);
 
     if (clockEl) clockEl.textContent = `${wib.hhmmss} WIB`;
     if (headerClockEl) headerClockEl.textContent = `${wib.hhmm} WIB`;
     if (dateEl) dateEl.textContent = dateFormatter.format(now);
     if (yearEl) {
-      const wibYear = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", year: "numeric" }).format(now);
-      yearEl.textContent = wibYear;
+      yearEl.textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric"
+      }).format(now);
     }
 
-    const desiredPhase = skySelection === "auto" ? detectedPhase : skySelection;
-    if (desiredPhase !== activePhase || !document.documentElement.getAttribute("data-sky")) {
-      applySkyPhase(desiredPhase);
-    }
+    applySkyPhase(phase);
   }
 
-  for (const chip of skyChips) {
-    chip.addEventListener("click", () => {
-      const value = chip.getAttribute("data-sky-select") || "auto";
-      skySelection = value;
-      for (const other of skyChips) {
-        other.setAttribute("aria-pressed", String(other === chip));
-      }
-      updateClock();
-    });
+  // Frosted header surface appears only once the user scrolls into content.
+  const siteHeader = document.getElementById("atas");
+  if (siteHeader) {
+    const syncHeaderState = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 28);
+    };
+    window.addEventListener("scroll", syncHeaderState, { passive: true });
+    syncHeaderState();
   }
 
-  // Mobile menu with Escape key handling and focus restoration.
+  // Mobile navigation drawer with Escape handling and focus restoration.
   const menuToggle = document.getElementById("menu-toggle");
   const mobileNav = document.getElementById("mobile-nav");
   if (menuToggle && mobileNav) {
@@ -170,14 +157,11 @@
     };
 
     menuToggle.addEventListener("click", () => {
-      const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-      setMenuOpen(!isOpen);
+      setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
     });
 
     mobileNav.addEventListener("click", (event) => {
-      if (event.target instanceof HTMLAnchorElement) {
-        setMenuOpen(false);
-      }
+      if (event.target instanceof HTMLAnchorElement) setMenuOpen(false);
     });
 
     document.addEventListener("keydown", (event) => {
@@ -197,13 +181,13 @@
     let deleting = true;
     let timerId = null;
 
-    const tickTypewriter = () => {
+    const tick = () => {
       if (reducedMotionQuery.matches) {
         typewriterEl.textContent = roles.join(", ");
         return;
       }
       if (document.hidden) {
-        timerId = window.setTimeout(tickTypewriter, 500);
+        timerId = window.setTimeout(tick, 500);
         return;
       }
 
@@ -214,26 +198,26 @@
         if (charIdx === 0) {
           deleting = false;
           roleIdx = (roleIdx + 1) % roles.length;
-          timerId = window.setTimeout(tickTypewriter, 260);
+          timerId = window.setTimeout(tick, 240);
           return;
         }
-        timerId = window.setTimeout(tickTypewriter, 58);
+        timerId = window.setTimeout(tick, 55);
       } else {
         charIdx = Math.min(word.length, charIdx + 1);
         typewriterEl.textContent = word.slice(0, charIdx);
         if (charIdx === word.length) {
           deleting = true;
-          timerId = window.setTimeout(tickTypewriter, 1350);
+          timerId = window.setTimeout(tick, 1400);
           return;
         }
-        timerId = window.setTimeout(tickTypewriter, 92);
+        timerId = window.setTimeout(tick, 90);
       }
     };
 
     if (reducedMotionQuery.matches) {
       typewriterEl.textContent = roles.join(", ");
     } else {
-      timerId = window.setTimeout(tickTypewriter, 1300);
+      timerId = window.setTimeout(tick, 1300);
     }
 
     reducedMotionQuery.addEventListener("change", () => {
@@ -244,31 +228,50 @@
         roleIdx = 0;
         charIdx = 0;
         deleting = false;
-        tickTypewriter();
+        tick();
       }
     });
   }
 
-  // Bidirectional scroll reveal using IntersectionObserver.
+  // Bidirectional scroll reveal on scroll up and down.
   const revealNodes = Array.from(document.querySelectorAll(".reveal"));
   if (revealNodes.length > 0) {
     if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) {
       for (const el of revealNodes) el.classList.add("is-visible");
     } else {
       document.documentElement.classList.add("has-reveal");
-      const revealObserver = new IntersectionObserver(
+      const syncVisibleInViewport = () => {
+        const vh = window.innerHeight || 800;
+        for (const el of revealNodes) {
+          const r = el.getBoundingClientRect();
+          const inView = r.bottom > -24 && r.top < vh + 24;
+          el.classList.toggle("is-visible", inView);
+        }
+      };
+
+      const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             entry.target.classList.toggle("is-visible", entry.isIntersecting);
           }
         },
-        { threshold: 0.02, rootMargin: "40px 0px 40px 0px" }
+        { threshold: 0.01, rootMargin: "24px 0px 24px 0px" }
       );
-      for (const el of revealNodes) revealObserver.observe(el);
+      for (const el of revealNodes) observer.observe(el);
+
+      let revealRaf = null;
+      window.addEventListener("scroll", () => {
+        if (revealRaf) return;
+        revealRaf = window.requestAnimationFrame(() => {
+          revealRaf = null;
+          syncVisibleInViewport();
+        });
+      }, { passive: true });
+      syncVisibleInViewport();
     }
   }
 
-  // Pointer spotlight tracking on fine-pointer devices only.
+  // Mouse spotlight tracking on desktop pointers.
   const spotlightCards = Array.from(document.querySelectorAll(".spotlight-card"));
   if (finePointerQuery.matches && !reducedMotionQuery.matches) {
     for (const card of spotlightCards) {
@@ -291,15 +294,15 @@
     }
   }
 
-  // Copy email helper with live status feedback.
+  // Copy email helper.
   const copyEmailBtn = document.getElementById("copy-email-btn");
   const copyEmailFeedback = document.getElementById("copy-email-feedback");
   if (copyEmailBtn && copyEmailFeedback) {
-    let feedbackTimer = null;
+    let clearTimer = null;
     const announce = (msg) => {
       copyEmailFeedback.textContent = msg;
-      if (feedbackTimer) window.clearTimeout(feedbackTimer);
-      feedbackTimer = window.setTimeout(() => {
+      if (clearTimer) window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => {
         copyEmailFeedback.textContent = "";
       }, 3200);
     };
@@ -319,27 +322,46 @@
     });
   }
 
-  // Manual-play background music player for Bertaut (Nadin Amizah).
+  // Scroll-triggered background audio (Bertaut by Nadin Amizah) with gentle fade-in.
   const audioEl = document.getElementById("bg-audio");
   const audioPlayBtn = document.getElementById("audio-play-btn");
   const audioMuteBtn = document.getElementById("audio-mute-btn");
-  const audioSeek = document.getElementById("audio-seek");
   const audioStatus = document.getElementById("audio-status");
-  const audioEq = document.getElementById("audio-eq");
+  const audioProgressFill = document.getElementById("audio-progress-fill");
   const iconPlay = audioPlayBtn ? audioPlayBtn.querySelector(".audio-icon-play") : null;
   const iconPause = audioPlayBtn ? audioPlayBtn.querySelector(".audio-icon-pause") : null;
   const volOnIcon = document.getElementById("audio-vol-on");
   const volOffIcon = document.getElementById("audio-vol-off");
 
-  if (audioEl && audioPlayBtn && audioMuteBtn && audioSeek && audioStatus) {
-    audioEl.volume = 0.55;
-    let isSeeking = false;
+  if (audioEl && audioPlayBtn && audioMuteBtn && audioStatus) {
+    const TARGET_VOLUME = 0.55;
+    let userPausedManually = false;
+    let hasAutoStarted = false;
+    let fadeRaf = null;
 
-    const formatSeconds = (sec) => {
+    const formatTime = (sec) => {
       if (!Number.isFinite(sec) || sec < 0) return "00:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    };
+
+    const fadeVolumeIn = () => {
+      if (fadeRaf) window.cancelAnimationFrame(fadeRaf);
+      const startTs = performance.now();
+      const durationMs = 1200;
+      audioEl.volume = 0.02;
+
+      const step = (ts) => {
+        const progress = Math.min(1, (ts - startTs) / durationMs);
+        audioEl.volume = 0.02 + (TARGET_VOLUME - 0.02) * progress;
+        if (progress < 1 && !audioEl.paused) {
+          fadeRaf = window.requestAnimationFrame(step);
+        } else {
+          fadeRaf = null;
+        }
+      };
+      fadeRaf = window.requestAnimationFrame(step);
     };
 
     const syncAudioUI = (playing) => {
@@ -347,68 +369,114 @@
       audioPlayBtn.setAttribute("aria-label", playing ? "Jeda Bertaut" : "Putar Bertaut oleh Nadin Amizah");
       if (iconPlay) iconPlay.hidden = playing;
       if (iconPause) iconPause.hidden = !playing;
-      if (audioEq) audioEq.classList.toggle("is-playing", playing && !reducedMotionQuery.matches);
     };
 
-    audioPlayBtn.addEventListener("click", async () => {
+    const startPlayback = async (withFade) => {
       if (!audioEl.paused) {
-        audioEl.pause();
-        return;
+        syncAudioUI(true);
+        return true;
       }
       audioStatus.textContent = "Memuat…";
       try {
+        audioEl.volume = withFade ? 0.02 : TARGET_VOLUME;
         await audioEl.play();
+        syncAudioUI(true);
+        if (withFade) fadeVolumeIn();
+        return true;
       } catch {
         syncAudioUI(false);
-        audioStatus.textContent = "Gagal memutar, coba klik lagi";
+        audioStatus.textContent = "Ketuk putar untuk Bertaut";
+        return false;
+      }
+    };
+
+    const detachScrollTriggers = () => {
+      window.removeEventListener("scroll", onFirstScroll);
+      window.removeEventListener("wheel", onScrollGesture);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onScrollGesture);
+      window.removeEventListener("keydown", onScrollKey);
+    };
+
+    const triggerFromScroll = async () => {
+      if (hasAutoStarted || userPausedManually) return;
+      const started = await startPlayback(true);
+      if (started) {
+        hasAutoStarted = true;
+        detachScrollTriggers();
+      }
+    };
+
+    // Browser autoplay policies allow playback on touch/wheel/key scroll gestures;
+    // scroll event also retries for browsers that permit it directly.
+    let touchStartY = 0;
+    const onTouchStart = (event) => {
+      if (event.touches[0]) touchStartY = event.touches[0].clientY;
+    };
+
+    const onScrollGesture = (event) => {
+      if (event.type === "touchmove" && event.touches[0]) {
+        if (Math.abs(event.touches[0].clientY - touchStartY) < 6) return;
+      }
+      triggerFromScroll();
+    };
+
+    const onFirstScroll = () => {
+      if (window.scrollY > 12) triggerFromScroll();
+    };
+
+    const onScrollKey = (event) => {
+      if (["ArrowDown", "PageDown", "Space", " "].includes(event.key)) {
+        triggerFromScroll();
+      }
+    };
+
+    window.addEventListener("scroll", onFirstScroll, { passive: true });
+    window.addEventListener("wheel", onScrollGesture, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onScrollGesture, { passive: true });
+    window.addEventListener("keydown", onScrollKey);
+
+    audioPlayBtn.addEventListener("click", async () => {
+      if (!audioEl.paused) {
+        userPausedManually = true;
+        audioEl.pause();
+        return;
+      }
+      userPausedManually = false;
+      const started = await startPlayback(false);
+      if (started) {
+        hasAutoStarted = true;
+        detachScrollTriggers();
       }
     });
 
     audioEl.addEventListener("playing", () => {
       syncAudioUI(true);
-      const dur = formatSeconds(audioEl.duration);
-      audioStatus.textContent = `${formatSeconds(audioEl.currentTime)} / ${dur}`;
-    });
-
-    audioEl.addEventListener("waiting", () => {
-      if (!audioEl.paused) audioStatus.textContent = "Memuat…";
+      const dur = formatTime(audioEl.duration);
+      audioStatus.textContent = `${formatTime(audioEl.currentTime)} / ${dur}`;
     });
 
     audioEl.addEventListener("pause", () => {
       syncAudioUI(false);
       if (audioEl.currentTime > 0 && Number.isFinite(audioEl.duration)) {
-        audioStatus.textContent = `${formatSeconds(audioEl.currentTime)} / ${formatSeconds(audioEl.duration)}`;
+        audioStatus.textContent = `Dijeda ${formatTime(audioEl.currentTime)}`;
       } else {
-        audioStatus.textContent = "Putar lagu";
+        audioStatus.textContent = "Mulai saat digulir";
       }
     });
 
     audioEl.addEventListener("timeupdate", () => {
       if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
-      if (!isSeeking) {
-        audioSeek.value = String((audioEl.currentTime / audioEl.duration) * 100);
+      audioStatus.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+      if (audioProgressFill) {
+        audioProgressFill.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
       }
-      audioStatus.textContent = `${formatSeconds(audioEl.currentTime)} / ${formatSeconds(audioEl.duration)}`;
     });
 
     audioEl.addEventListener("error", () => {
       syncAudioUI(false);
       audioStatus.textContent = "Audio gagal dimuat";
-    });
-
-    audioSeek.addEventListener("input", () => {
-      isSeeking = true;
-      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-        const target = (parseFloat(audioSeek.value) / 100) * audioEl.duration;
-        audioStatus.textContent = `${formatSeconds(target)} / ${formatSeconds(audioEl.duration)}`;
-      }
-    });
-
-    audioSeek.addEventListener("change", () => {
-      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-        audioEl.currentTime = (parseFloat(audioSeek.value) / 100) * audioEl.duration;
-      }
-      isSeeking = false;
     });
 
     audioMuteBtn.addEventListener("click", () => {
@@ -500,110 +568,109 @@
         for (int i = 0; i < 5; i++) {
           v += a * noise3(p);
           p.xz = rot * p.xz;
-          p = p * 2.07 + vec3(11.3, 4.7, 7.1);
+          p = p * 2.08 + vec3(11.3, 4.7, 7.1);
           a *= 0.49;
         }
         return v;
       }
 
       float cloudMap(vec3 p, float t) {
-        vec3 q = p * vec3(0.32, 0.52, 0.32);
-        q.xz += vec2(t * 0.055, t * 0.022);
+        vec3 q = p * vec3(0.36, 0.56, 0.36);
+        q.xz += vec2(t * 0.055, t * 0.02);
         float base = fbm(q);
-        float billow = 1.0 - abs(noise3(q * 2.4 - vec3(0.0, t * 0.03, 0.0)) * 2.0 - 1.0);
-        float heightNorm = clamp((p.y - 1.45) / 2.4, 0.0, 1.0);
-        float verticalProfile = smoothstep(0.0, 0.18, heightNorm) * smoothstep(1.0, 0.42, heightNorm);
-        float shape = base * 0.72 + billow * 0.28;
-        float coverage = 0.58 - u_cloudDensity * 0.26;
-        return clamp((shape - coverage) * 3.8 * verticalProfile, 0.0, 1.0);
+        float puff = 1.0 - abs(noise3(q * 2.6 - vec3(0.0, t * 0.025, 0.0)) * 2.0 - 1.0);
+        float fine = noise3(q * 5.2 + vec3(t * 0.04, 0.0, 0.0));
+        float h = clamp((p.y - 1.45) / 2.4, 0.0, 1.0);
+        float profile = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.44, h);
+        float shape = base * 0.66 + puff * 0.24 + fine * 0.1;
+        float threshold = 0.59 - u_cloudDensity * 0.25;
+        return clamp((shape - threshold) * 4.4 * profile, 0.0, 1.0);
       }
 
       float stars(vec3 rd, float t) {
         vec2 dome = rd.xz / (rd.y + 0.35);
-        vec2 grid = floor(dome * 72.0);
-        vec2 cell = fract(dome * 72.0) - 0.5;
+        vec2 grid = floor(dome * 84.0);
+        vec2 cell = fract(dome * 84.0) - 0.5;
         float r = hash21(grid);
-        if (r < 0.968) return 0.0;
+        if (r < 0.962) return 0.0;
         vec2 offset = vec2(hash21(grid + 13.7), hash21(grid + 29.1)) - 0.5;
         float dist = length(cell - offset * 0.65);
-        float twinkle = 0.65 + 0.35 * sin(t * (1.8 + r * 3.0) + r * 40.0);
-        float spark = smoothstep(0.11, 0.015, dist) * twinkle;
-        return spark * smoothstep(0.05, 0.42, rd.y);
+        float twinkle = 0.62 + 0.38 * sin(t * (1.8 + r * 3.0) + r * 40.0);
+        return smoothstep(0.1, 0.012, dist) * twinkle * smoothstep(0.04, 0.36, rd.y);
       }
 
       void main() {
         vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
 
-        // Camera POV pitched upward ~45 degrees, orbiting subtly with pointer and scroll.
-        float yaw = u_look.x * 0.32;
-        float pitch = clamp(0.76 + u_look.y * 0.22, 0.35, 1.25);
+        // Camera POV pitched upward ~45 degrees, adapting cleanly to portrait (9:16) and landscape.
+        float yaw = u_look.x * 0.3;
+        float pitch = clamp(0.76 + u_look.y * 0.22, 0.36, 1.24);
 
         vec3 forward = normalize(vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)));
         vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
         vec3 up = normalize(cross(right, forward));
-        vec3 rd = normalize(forward + uv.x * 1.12 * right + uv.y * 1.12 * up);
+        vec3 rd = normalize(forward + uv.x * 1.05 * right + uv.y * 1.05 * up);
 
         float elev = clamp(rd.y, 0.0, 1.0);
-        float horizonCurve = pow(1.0 - elev, 2.35);
-        vec3 sky = mix(u_zenith, u_horizon, horizonCurve);
+        vec3 sky = mix(u_zenith, u_horizon, pow(1.0 - elev, 2.25));
 
         vec3 sunDir = normalize(u_sunDir);
         float sunCos = max(dot(rd, sunDir), 0.0);
 
-        // Atmospheric scattering glow and crepuscular sunbeams.
-        sky += u_sunColor * pow(sunCos, 5.0) * 0.28;
-        sky += u_sunColor * pow(sunCos, 32.0) * 0.42;
-        sky += u_sunColor * smoothstep(0.9965, 0.9994, sunCos) * 1.25;
+        // Atmospheric scattering glow and subtle crepuscular rays.
+        sky += u_sunColor * pow(sunCos, 5.0) * 0.26;
+        sky += u_sunColor * pow(sunCos, 34.0) * 0.44;
+        sky += u_sunColor * smoothstep(0.9968, 0.9994, sunCos) * 1.3;
 
         float beamAngle = atan(rd.x - sunDir.x, rd.y - sunDir.y);
-        float rays = sin(beamAngle * 14.0 + u_time * 0.08) * 0.5 + 0.5;
-        rays *= sin(beamAngle * 7.0 - u_time * 0.05) * 0.5 + 0.5;
-        sky += u_sunColor * rays * pow(sunCos, 4.0) * u_beamStrength * 0.25;
+        float rays = (sin(beamAngle * 13.0 + u_time * 0.07) * 0.5 + 0.5)
+                   * (sin(beamAngle * 6.0 - u_time * 0.04) * 0.5 + 0.5);
+        sky += u_sunColor * rays * pow(sunCos, 4.0) * u_beamStrength * 0.26;
 
-        // Subtle high-altitude cirrus streaks.
-        if (rd.y > 0.06) {
-          vec2 cirrusUv = (rd.xz / (rd.y + 0.14)) * 0.45 + vec2(u_time * 0.008, -u_time * 0.004);
-          float c1 = fbm(vec3(cirrusUv * vec2(1.9, 0.65), 2.1));
-          float cirrus = smoothstep(0.56, 0.84, c1) * smoothstep(0.06, 0.36, rd.y) * 0.26;
-          sky = mix(sky, mix(u_cloudLit, u_sunColor, 0.2), cirrus);
+        // High-altitude wispy cirrus clouds.
+        if (rd.y > 0.05) {
+          vec2 cirrusUv = (rd.xz / (rd.y + 0.14)) * 0.48 + vec2(u_time * 0.008, -u_time * 0.004);
+          float c1 = fbm(vec3(cirrusUv * vec2(2.1, 0.65), 2.1));
+          float cirrus = smoothstep(0.55, 0.82, c1) * smoothstep(0.05, 0.34, rd.y) * 0.3;
+          sky = mix(sky, mix(u_cloudLit, u_sunColor, 0.18), cirrus);
         }
 
-        // Starfield at night before cloud occlusion.
+        // Night starfield occluded naturally by clouds.
         if (u_starAmount > 0.01 && rd.y > 0.04) {
           float s1 = stars(rd, u_time);
-          float s2 = stars(rd * 1.65 + vec3(0.11, 0.0, 0.07), u_time * 0.7) * 0.65;
-          sky += vec3(0.86, 0.93, 1.0) * (s1 + s2) * u_starAmount;
+          float s2 = stars(rd * 1.7 + vec3(0.11, 0.0, 0.07), u_time * 0.7) * 0.7;
+          sky += vec3(0.88, 0.94, 1.0) * (s1 + s2) * u_starAmount;
         }
 
-        // Raymarched volumetric cumulus layer.
+        // Volumetric cumulus raymarching.
         if (rd.y > 0.03) {
           float tMin = 1.45 / max(rd.y, 0.08);
           float tMax = 3.85 / max(rd.y, 0.08);
           tMax = min(tMax, tMin + 13.5);
-          float stepLen = (tMax - tMin) / 20.0;
+          float stepLen = (tMax - tMin) / 22.0;
           float dither = hash21(gl_FragCoord.xy + fract(u_time) * 31.0);
           float t = tMin + stepLen * dither;
 
           vec3 cloudAccum = vec3(0.0);
           float transmittance = 1.0;
-          float phase = 0.32 + 0.68 * pow(sunCos, 5.0);
+          float phase = 0.3 + 0.7 * pow(sunCos, 5.0);
 
-          for (int i = 0; i < 20; i++) {
+          for (int i = 0; i < 22; i++) {
             vec3 pos = rd * t;
             float dens = cloudMap(pos, u_time);
             if (dens > 0.01) {
-              float lightSample = cloudMap(pos + sunDir * 0.48, u_time);
-              float lightSample2 = cloudMap(pos + sunDir * 1.1, u_time);
-              float lightAtten = exp(-(lightSample * 1.7 + lightSample2 * 0.95));
+              float l1 = cloudMap(pos + sunDir * 0.45, u_time);
+              float l2 = cloudMap(pos + sunDir * 1.05, u_time);
+              float atten = exp(-(l1 * 1.85 + l2 * 1.05));
               float heightTint = clamp((pos.y - 1.45) / 2.4, 0.0, 1.0);
 
-              vec3 col = mix(u_cloudShadow, u_cloudLit, clamp(lightAtten * 0.85 + heightTint * 0.3, 0.0, 1.0));
-              col += u_sunColor * lightAtten * phase * 0.36;
+              vec3 col = mix(u_cloudShadow, u_cloudLit, clamp(atten * 0.88 + heightTint * 0.28, 0.0, 1.0));
+              col += u_sunColor * atten * phase * 0.38;
 
-              float distFade = exp(-t * 0.026);
-              col = mix(u_horizon, col, clamp(distFade, 0.32, 1.0));
+              float distFade = exp(-t * 0.025);
+              col = mix(u_horizon, col, clamp(distFade, 0.34, 1.0));
 
-              float alpha = 1.0 - exp(-dens * stepLen * 0.62);
+              float alpha = 1.0 - exp(-dens * stepLen * 0.72);
               cloudAccum += transmittance * col * alpha;
               transmittance *= (1.0 - alpha);
               if (transmittance < 0.03) break;
@@ -611,13 +678,14 @@
             t += stepLen;
           }
 
-          float horizonFade = smoothstep(0.03, 0.19, rd.y);
+          float horizonFade = smoothstep(0.03, 0.18, rd.y);
           sky = mix(sky, cloudAccum + sky * transmittance, horizonFade);
         }
 
-        // Gentle filmic tone curve for balanced contrast.
-        sky = sky / (1.0 + sky * 0.22);
-        sky = pow(clamp(sky, 0.0, 1.0), vec3(0.96));
+        // Subtle dithering prevents gradient banding on 8-bit displays.
+        float grain = (hash21(gl_FragCoord.xy + fract(u_time * 0.5)) - 0.5) * 0.012;
+        sky = sky / (1.0 + sky * 0.2);
+        sky = pow(clamp(sky + grain, 0.0, 1.0), vec3(0.96));
         gl_FragColor = vec4(sky, 1.0);
       }
     `;
@@ -682,7 +750,7 @@
       cloudDensity: p.cloudDensity
     });
 
-    const initialPhase = document.documentElement.getAttribute("data-sky") || "siang";
+    const initialPhase = document.documentElement.getAttribute("data-sky") || "malam";
     const cur = cloneParams(SKY_META[initialPhase].params);
     let target = SKY_META[initialPhase].params;
 
@@ -692,22 +760,21 @@
     let smoothY = 0;
     let scrollBias = 0;
 
-    let simTime = 18.0;
+    let simTime = 24.0;
     let lastRenderTs = 0;
     let rafId = null;
     let userPaused = false;
     let contextLost = false;
-
     const MAX_FPS_MS = 1000 / 30;
 
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       // Low internal resolution keeps volumetric raymarching smooth under 30 fps.
-      const maxEdge = w < 720 ? 480 : 720;
-      const scale = Math.min(0.65, maxEdge / Math.max(w, h, 1));
+      const maxEdge = Math.min(w, h) < 600 ? 540 : 840;
+      const scale = Math.min(0.7, maxEdge / Math.max(w, h, 1));
       canvas.width = Math.max(240, Math.round(w * scale));
-      canvas.height = Math.max(180, Math.round(h * scale));
+      canvas.height = Math.max(240, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
@@ -755,12 +822,11 @@
     const loop = (ts) => {
       rafId = null;
       if (!shouldAnimate()) return;
-
       if (ts - lastRenderTs >= MAX_FPS_MS) {
         const dt = Math.min(0.1, (ts - (lastRenderTs || ts)) / 1000);
         lastRenderTs = ts;
         simTime += dt;
-        drawFrame(Math.min(1, dt * 2.4));
+        drawFrame(Math.min(1, dt * 2.2));
       }
       rafId = window.requestAnimationFrame(loop);
     };
@@ -792,7 +858,7 @@
       if (reducedMotionQuery.matches) return;
       const docHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       const progress = Math.min(1, Math.max(0, window.scrollY / docHeight));
-      scrollBias = -progress * 0.45;
+      scrollBias = -progress * 0.42;
     }, { passive: true });
 
     window.addEventListener("resize", () => {
@@ -800,10 +866,7 @@
       drawFrame(1.0);
     }, { passive: true });
 
-    document.addEventListener("visibilitychange", () => {
-      ensureLoop();
-    });
-
+    document.addEventListener("visibilitychange", ensureLoop);
     reducedMotionQuery.addEventListener("change", () => {
       if (reducedMotionQuery.matches) {
         pointerX = 0;
@@ -834,10 +897,8 @@
 
     return {
       setTargetPhase(phase) {
-        target = (SKY_META[phase] || SKY_META.siang).params;
-        if (!shouldAnimate()) {
-          drawFrame(1.0);
-        }
+        target = (SKY_META[phase] || SKY_META.malam).params;
+        if (!shouldAnimate()) drawFrame(1.0);
       },
       setPaused(paused) {
         userPaused = paused;
@@ -854,28 +915,17 @@
 
   const skyPauseBtn = document.getElementById("sky-pause-btn");
   const skyPauseLabel = document.getElementById("sky-pause-label");
-  const skyPauseIcon = document.getElementById("sky-pause-icon");
-
   if (skyPauseBtn && skyPauseLabel) {
     if (!skyRenderer || reducedMotionQuery.matches) {
       skyPauseBtn.setAttribute("aria-pressed", "true");
       skyPauseLabel.textContent = "Langit statis";
-      if (skyPauseIcon) {
-        skyPauseIcon.innerHTML = '<path d="M8 5v14l11-7z"></path>';
-      }
     }
-
     skyPauseBtn.addEventListener("click", () => {
       if (!skyRenderer) return;
       const nextPaused = !skyRenderer.isPaused();
       skyRenderer.setPaused(nextPaused);
       skyPauseBtn.setAttribute("aria-pressed", String(nextPaused));
-      skyPauseLabel.textContent = nextPaused ? "Putar langit" : "Jeda langit";
-      if (skyPauseIcon) {
-        skyPauseIcon.innerHTML = nextPaused
-          ? '<path d="M8 5v14l11-7z"></path>'
-          : '<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>';
-      }
+      skyPauseLabel.textContent = nextPaused ? "Gerakkan langit" : "Jeda langit";
     });
   }
 
