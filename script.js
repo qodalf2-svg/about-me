@@ -484,66 +484,45 @@
 
   setupHeadingAnimations();
 
-  // GSAP ScrollTrigger: butter-smooth GPU hero parallax + cinematic hero glide.
-  if (window.gsap && window.ScrollTrigger && !reducedMotionQuery.matches) {
+  // GSAP ScrollTrigger: desktop-only GPU parallax (mobile stays 100% native 120Hz scroll with zero scrub jank).
+  if (window.gsap && window.ScrollTrigger && !reducedMotionQuery.matches && window.innerWidth >= 860) {
     const heroEl = document.querySelector(".hero");
-    const heroContentEl = document.querySelector(".hero-content");
     const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax]"));
-    const isCompact = window.innerWidth < 768;
-    const scrubVal = isCompact ? true : 0.28;
 
     if (heroEl && parallaxLayers.length > 0) {
       for (const layer of parallaxLayers) {
         const speed = parseFloat(layer.dataset.parallax || "0.2");
-        const travel = isCompact ? speed * 22 : speed * 40;
         window.gsap.to(layer, {
-          yPercent: -travel,
+          yPercent: -speed * 36,
           force3D: true,
           ease: "none",
           scrollTrigger: {
             trigger: heroEl,
             start: "top top",
             end: "bottom top",
-            scrub: scrubVal
+            scrub: 0.25
           }
         });
       }
     }
 
-    if (heroEl && heroContentEl) {
-      window.gsap.to(heroContentEl, {
-        y: isCompact ? -28 : -54,
-        opacity: 0.16,
-        force3D: true,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroEl,
-          start: "top top",
-          end: "bottom 35%",
-          scrub: scrubVal
-        }
-      });
-    }
-
-    if (window.innerWidth >= 860) {
-      const parallaxCards = Array.from(document.querySelectorAll("[data-parallax-card]"));
-      for (const card of parallaxCards) {
-        window.gsap.fromTo(
-          card,
-          { y: 16 },
-          {
-            y: -14,
-            force3D: true,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.35
-            }
+    const parallaxCards = Array.from(document.querySelectorAll("[data-parallax-card]"));
+    for (const card of parallaxCards) {
+      window.gsap.fromTo(
+        card,
+        { y: 14 },
+        {
+          y: -12,
+          force3D: true,
+          ease: "none",
+          scrollTrigger: {
+            trigger: card,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.3
           }
-        );
-      }
+        }
+      );
     }
   }
 
@@ -729,47 +708,41 @@
     }
   }
 
-  // Motion: card entrance on scroll + spring hover & tactile press.
+  // Lightweight pure-CSS GPU card reveal via IntersectionObserver (zero scroll-frame JS jank).
   const motionGroups = Array.from(document.querySelectorAll("[data-motion-group]"));
   const motionCards = Array.from(document.querySelectorAll("[data-motion-card]"));
 
-  if (window.Motion && !reducedMotionQuery.matches && motionCards.length > 0) {
+  if (!reducedMotionQuery.matches && motionCards.length > 0 && "IntersectionObserver" in window) {
     document.documentElement.classList.add("has-motion");
 
-    for (const group of motionGroups) {
+    const revealGroupCards = (group) => {
+      if (group.dataset.groupRevealed === "true") return;
+      group.dataset.groupRevealed = "true";
       const cards = Array.from(group.querySelectorAll("[data-motion-card]"));
-      if (cards.length === 0) continue;
+      cards.forEach((card, idx) => {
+        card.style.transitionDelay = `${idx * 55}ms`;
+        card.dataset.entered = "true";
+      });
+    };
 
-      let revealed = false;
-      const revealGroup = () => {
-        if (revealed) return;
-        revealed = true;
-        for (const card of cards) card.dataset.entered = "true";
-        window.Motion.animate(
-          cards,
-          { opacity: [0, 1], y: [20, 0] },
-          {
-            duration: 0.58,
-            delay: window.Motion.stagger(0.075),
-            ease: [0.22, 1, 0.36, 1]
+    const groupObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            revealGroupCards(entry.target);
+            groupObserver.unobserve(entry.target);
           }
-        );
-      };
+        }
+      },
+      { rootMargin: "0px 0px 140px 0px", threshold: 0.01 }
+    );
 
-      window.Motion.inView(group, revealGroup, { amount: "some" });
-      if (window.ScrollTrigger) {
-        window.ScrollTrigger.create({
-          trigger: group,
-          start: "top 95%",
-          once: true,
-          onEnter: revealGroup,
-          onEnterBack: revealGroup
-        });
-      }
+    for (const group of motionGroups) {
+      groupObserver.observe(group);
     }
 
-    // Use Motion.hover on pointer devices (Motion.hover ignores touch events internally).
-    if (typeof window.Motion.hover === "function") {
+    // Use Motion.hover on fine pointer devices only.
+    if (window.Motion && finePointerQuery.matches && typeof window.Motion.hover === "function") {
       for (const card of motionCards) {
         if (card.id === "deck-viewport" || card.classList.contains("deck-meta-bar")) continue;
         window.Motion.hover(card, (element) => {
@@ -1463,8 +1436,19 @@
       scrollBias = -progress * 0.42;
     });
 
+    let lastResizeW = window.innerWidth;
+    let lastResizeH = window.innerHeight;
     window.addEventListener("load", refreshScrollRange, { passive: true });
     window.addEventListener("resize", () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Ignore mobile browser URL-bar show/hide height jitters so WebGL never clears/flashes mid-scroll!
+      if (w === lastResizeW && Math.abs(h - lastResizeH) < 180) {
+        refreshScrollRange();
+        return;
+      }
+      lastResizeW = w;
+      lastResizeH = h;
       resize();
       refreshScrollRange();
       drawFrame(1.0);
