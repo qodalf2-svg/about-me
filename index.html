@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qodri Alfauja</title>
+  <meta name="description" content="Halaman personal Qodri Alfauja di qodrialfauja.my.id.">
+  <meta property="og:title" content="Qodri Alfauja">
+  <meta property="og:description" content="Halaman personal Qodri Alfauja di qodrialfauja.my.id.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://qodrialfauja.my.id">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Lompat ke konten utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Beranda Qodri Alfauja">
+        <span class="brand-mark" aria-hidden="true">QA</span>
+        <span class="brand-text">qodrialfauja.my.id</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="#tentang">Tentang</a>
+        <a class="nav-link" href="#tautan">Tautan</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ubah tema warna" aria-pressed="false">
+          <span id="theme-label">Gelap</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="avatar-placeholder" role="img" aria-label="Inisial Qodri Alfauja (placeholder sampai foto profil ditambahkan)">QA</div>
+        <div>
+          <h1 class="hero-title">Qodri Alfauja</h1>
+          <p class="hero-lead">
+            Halaman personal di qodrialfauja.my.id. Profil lengkap, bio singkat, dan daftar proyek sedang disiapkan dan akan segera diisi di sini.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/qodalf2-svg" target="_blank" rel="noopener noreferrer">Buka GitHub</a>
+            <button type="button" class="btn btn-secondary" id="copy-url-btn">Salin link situs</button>
+            <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tentang">
+      <div class="container">
+        <h2 class="section-heading">Tentang</h2>
+        <div class="about-grid">
+          <div class="about-copy">
+            <p>
+              Halo, saya Qodri Alfauja. Situs ini adalah beranda personal untuk merangkum profil, karya, dan kontak utama dalam satu tempat yang ringkas.
+            </p>
+            <div class="note-box">
+              Draf awal: isi bio lengkap, keahlian, pengalaman, atau foto profil belum dimasukkan. Bagian ini bisa diperbarui kapan saja dari file index.html.
+            </div>
+          </div>
+
+          <dl class="facts-list">
+            <div class="fact-row">
+              <dt>Nama</dt>
+              <dd>Qodri Alfauja</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Domain</dt>
+              <dd>qodrialfauja.my.id</dd>
+            </div>
+            <div class="fact-row">
+              <dt>GitHub</dt>
+              <dd><a href="https://github.com/qodalf2-svg" target="_blank" rel="noopener noreferrer">@qodalf2-svg</a></dd>
+            </div>
+            <div class="fact-row">
+              <dt>Status</dt>
+              <dd>Sedang dilengkapi</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tautan">
+      <div class="container">
+        <h2 class="section-heading">Tautan</h2>
+        <ul class="link-list">
+          <li>
+            <a class="link-item" href="https://github.com/qodalf2-svg" target="_blank" rel="noopener noreferrer">
+              <span>
+                <span class="link-item-title">GitHub</span>
+                <span class="link-item-meta">github.com/qodalf2-svg</span>
+              </span>
+              <span class="link-item-action">Kunjungi</span>
+            </a>
+          </li>
+          <li>
+            <a class="link-item" href="https://github.com/qodalf2-svg/about-me" target="_blank" rel="noopener noreferrer">
+              <span>
+                <span class="link-item-title">Repositori situs ini</span>
+                <span class="link-item-meta">github.com/qodalf2-svg/about-me</span>
+              </span>
+              <span class="link-item-action">Lihat kode</span>
+            </a>
+          </li>
+        </ul>
+        <p class="empty-note">
+          Tautan lain (email, media sosial, atau daftar proyek pilihan) akan ditambahkan setelah datanya siap.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span id="year">2026</span> Qodri Alfauja</span>
+      <span>qodrialfauja.my.id</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      var toggleBtn = document.getElementById("theme-toggle");
+      var themeLabel = document.getElementById("theme-label");
+
+      function syncThemeUI() {
+        var current = document.documentElement.getAttribute("data-theme") || "light";
+        var isDark = current === "dark";
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-pressed", String(isDark));
+          toggleBtn.setAttribute("aria-label", isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap");
+        }
+        if (themeLabel) {
+          themeLabel.textContent = isDark ? "Terang" : "Gelap";
+        }
+      }
+
+      syncThemeUI();
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          var current = document.documentElement.getAttribute("data-theme") || "light";
+          var next = current === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("theme", next); } catch (e) {}
+          syncThemeUI();
+        });
+      }
+
+      var copyBtn = document.getElementById("copy-url-btn");
+      var copyFeedback = document.getElementById("copy-feedback");
+      var clearTimer = null;
+
+      function showFeedback(text) {
+        if (!copyFeedback) return;
+        copyFeedback.textContent = text;
+        if (clearTimer) clearTimeout(clearTimer);
+        clearTimer = setTimeout(function () {
+          copyFeedback.textContent = "";
+        }, 3000);
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var url = "https://qodrialfauja.my.id";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showFeedback("Link berhasil disalin.");
+            }).catch(function () {
+              showFeedback("Gagal menyalin otomatis. Salin manual: " + url);
+            });
+          } else {
+            showFeedback("Salin manual: " + url);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
