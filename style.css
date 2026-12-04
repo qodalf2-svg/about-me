@@ -10,8 +10,8 @@
   --sky-fallback-bg: linear-gradient(180deg, #050c19 0%, #0a1830 50%, #152b4a 100%);
   --veil-bg: linear-gradient(180deg, rgba(5, 10, 20, 0.08) 0%, rgba(5, 10, 20, 0.16) 44%, rgba(5, 10, 20, 0.45) 100%);
   --header-scrolled-bg: rgba(7, 12, 24, 0.82);
-  --glass-bg: rgba(12, 20, 38, 0.72);
-  --glass-bg-strong: rgba(8, 14, 28, 0.92);
+  --glass-bg: rgba(9, 16, 31, 0.62);
+  --glass-bg-strong: rgba(8, 14, 28, 0.9);
   --hairline: rgba(245, 242, 235, 0.14);
   --hairline-strong: rgba(245, 242, 235, 0.3);
   --spot-light: rgba(242, 198, 109, 0.08);
@@ -589,13 +589,15 @@ button:disabled {
   transform: translateY(2px);
 }
 
-/* Layered Klaten silhouette scenery */
+/* Layered Klaten silhouette scenery dissolving softly into the live 3D sky */
 .hero-scenery {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
 }
 
 .scenery-layer {
@@ -609,20 +611,22 @@ button:disabled {
 }
 
 .scenery-far {
-  height: clamp(230px, 37vh, 410px);
+  height: clamp(230px, 36vh, 360px);
   fill: var(--scenery-far);
-  opacity: 0.88;
+  opacity: 0.76;
 }
 
 .scenery-mid {
-  height: clamp(185px, 29vh, 330px);
+  height: clamp(175px, 27vh, 270px);
   fill: var(--scenery-mid);
+  opacity: 0.84;
 }
 
 .scenery-near {
-  bottom: -110px;
-  height: clamp(238px, 31vh, 335px);
+  bottom: -4px;
+  height: clamp(128px, 20vh, 200px);
   fill: var(--stage-surface);
+  opacity: 0.92;
 }
 
 .village-lights {
@@ -662,18 +666,17 @@ button:disabled {
 }
 
 /* =========================================================
-   SEAMLESS STAGE SURFACE BELOW HERO
+   TRANSLUCENT STAGE SURFACE (3D WebGL sky stays visible!)
    ========================================================= */
 .stage-surface {
   position: relative;
   z-index: 3;
   background: linear-gradient(
     180deg,
-    var(--stage-surface) 0%,
-    var(--stage-surface-deep) 46%,
-    var(--stage-surface) 100%
+    rgba(6, 11, 22, 0.04) 0%,
+    rgba(6, 11, 22, 0.16) 32%,
+    rgba(6, 11, 22, 0.24) 100%
   );
-  transition: background-color 600ms ease;
 }
 
 .section {
@@ -700,6 +703,7 @@ button:disabled {
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--ink-hero);
+  text-shadow: var(--hero-shadow);
 }
 
 .word-mask {
@@ -831,8 +835,8 @@ svg.rough-annotation {
 
 .about-lamp-glow {
   position: absolute;
-  left: 61%;
-  top: 66%;
+  left: 34%;
+  top: 52%;
   width: 150px;
   height: 150px;
   transform: translate(-50%, -50%);
