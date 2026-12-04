@@ -177,7 +177,8 @@
   }
 
   window.addEventListener("scroll", () => {
-    if (!lenis) notifyScrollSubscribers(window.scrollY);
+    if (window.ScrollTrigger) window.ScrollTrigger.update();
+    notifyScrollSubscribers(window.scrollY);
   }, { passive: true });
 
   // Frosted header surface appears only once the user scrolls into content.
@@ -429,7 +430,7 @@
           clearProps: "willChange",
           scrollTrigger: {
             trigger: headEl,
-            start: "top 88%",
+            start: "top 90%",
             once: true
           },
           onComplete: () => {
@@ -452,6 +453,231 @@
 
   setupHeadingAnimations();
 
+  // GSAP ScrollTrigger: multi-layer Klaten hero parallax + subtle artwork depth.
+  if (window.gsap && window.ScrollTrigger && !reducedMotionQuery.matches) {
+    const heroEl = document.querySelector(".hero");
+    const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax]"));
+    if (heroEl && parallaxLayers.length > 0) {
+      const isCompact = window.innerWidth < 768;
+      for (const layer of parallaxLayers) {
+        const speed = parseFloat(layer.dataset.parallax || "0.2");
+        const travel = isCompact ? speed * 26 : speed * 42;
+        window.gsap.to(layer, {
+          yPercent: -travel,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.45
+          }
+        });
+      }
+    }
+
+    if (window.innerWidth >= 860) {
+      const parallaxCards = Array.from(document.querySelectorAll("[data-parallax-card]"));
+      for (const card of parallaxCards) {
+        window.gsap.fromTo(
+          card,
+          { y: 18 },
+          {
+            y: -14,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.5
+            }
+          }
+        );
+      }
+    }
+  }
+
+  // Interactive 3D flip card carousel (#skills-deck) with swipe, keyboard, and ScrollTrigger reveal.
+  const deckEl = document.getElementById("skills-deck");
+  const deckViewport = document.getElementById("deck-viewport");
+  const deckCounter = document.getElementById("deck-counter");
+  const deckHint = document.getElementById("deck-hint");
+  const deckPrevBtn = document.getElementById("deck-prev");
+  const deckNextBtn = document.getElementById("deck-next");
+  const deckSlots = Array.from(document.querySelectorAll("[data-deck-slot]"));
+  const deckButtons = Array.from(document.querySelectorAll("[data-flip-card]"));
+  const deckDots = Array.from(document.querySelectorAll("[data-deck-dot]"));
+
+  if (deckEl && deckSlots.length === 3 && deckButtons.length === 3) {
+    const total = deckSlots.length;
+    let activeIdx = 0;
+    const flipped = new Set(reducedMotionQuery.matches ? [0, 1, 2] : []);
+    let autoFlipTimer = null;
+
+    const renderDeck = () => {
+      const prevIdx = (activeIdx + total - 1) % total;
+      const nextIdx = (activeIdx + 1) % total;
+
+      deckSlots.forEach((slot, idx) => {
+        const pos = idx === activeIdx ? "center" : idx === prevIdx ? "prev" : "next";
+        slot.dataset.pos = pos;
+      });
+
+      deckButtons.forEach((btn, idx) => {
+        const isOpen = flipped.has(idx);
+        btn.classList.toggle("is-flipped", isOpen);
+        btn.setAttribute("aria-pressed", String(isOpen));
+      });
+
+      deckDots.forEach((dot, idx) => {
+        const active = idx === activeIdx;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", String(active));
+      });
+
+      if (deckCounter) {
+        deckCounter.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      }
+      if (deckHint) {
+        deckHint.textContent = flipped.has(activeIdx)
+          ? "Ketuk kartu untuk membalik ke belakang"
+          : "Ketuk kartu tengah untuk membuka";
+      }
+    };
+
+    const goToCard = (nextIdx, flipOpenAfter) => {
+      const target = ((nextIdx % total) + total) % total;
+      if (autoFlipTimer) {
+        window.clearTimeout(autoFlipTimer);
+        autoFlipTimer = null;
+      }
+      // Close previously active card slightly before moving so side cards look crisp like a deck.
+      if (!reducedMotionQuery.matches && target !== activeIdx) {
+        flipped.delete(activeIdx);
+      }
+      activeIdx = target;
+      renderDeck();
+
+      if (flipOpenAfter) {
+        autoFlipTimer = window.setTimeout(() => {
+          flipped.add(activeIdx);
+          renderDeck();
+        }, reducedMotionQuery.matches ? 0 : 240);
+      }
+    };
+
+    deckButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        if (idx !== activeIdx) {
+          goToCard(idx, true);
+          return;
+        }
+        if (flipped.has(idx)) flipped.delete(idx);
+        else flipped.add(idx);
+        renderDeck();
+      });
+    });
+
+    if (deckPrevBtn) deckPrevBtn.addEventListener("click", () => goToCard(activeIdx - 1, true));
+    if (deckNextBtn) deckNextBtn.addEventListener("click", () => goToCard(activeIdx + 1, true));
+    deckDots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => goToCard(idx, true));
+    });
+
+    if (deckViewport) {
+      deckViewport.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          goToCard(activeIdx - 1, true);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          goToCard(activeIdx + 1, true);
+        }
+      });
+
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      deckViewport.addEventListener("touchstart", (event) => {
+        if (!event.touches[0]) return;
+        swipeStartX = event.touches[0].clientX;
+        swipeStartY = event.touches[0].clientY;
+      }, { passive: true });
+
+      deckViewport.addEventListener("touchend", (event) => {
+        if (!event.changedTouches[0]) return;
+        const dx = event.changedTouches[0].clientX - swipeStartX;
+        const dy = event.changedTouches[0].clientY - swipeStartY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          goToCard(dx < 0 ? activeIdx + 1 : activeIdx - 1, true);
+        }
+      }, { passive: true });
+    }
+
+    renderDeck();
+
+    // Auto-flip first active card open when the carousel scrolls into view.
+    if (!reducedMotionQuery.matches) {
+      let hasAutoFlipped = false;
+      const triggerInitialFlip = () => {
+        if (hasAutoFlipped) return;
+        hasAutoFlipped = true;
+        autoFlipTimer = window.setTimeout(() => {
+          flipped.add(activeIdx);
+          renderDeck();
+        }, 420);
+      };
+
+      if (window.ScrollTrigger) {
+        window.ScrollTrigger.create({
+          trigger: deckEl,
+          start: "top 76%",
+          once: true,
+          onEnter: triggerInitialFlip
+        });
+      } else if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            triggerInitialFlip();
+            obs.disconnect();
+          }
+        }, { threshold: 0.2 });
+        obs.observe(deckEl);
+      }
+    }
+  }
+
+  // Subtle 3D perspective mouse-tilt on Velamare spotlight artwork frame.
+  const tiltStages = Array.from(document.querySelectorAll("[data-tilt-frame]"));
+  if (finePointerQuery.matches && !reducedMotionQuery.matches && tiltStages.length > 0) {
+    for (const stage of tiltStages) {
+      const frame = stage.querySelector(".feature-art-frame");
+      if (!frame) continue;
+      let tiltRaf = null;
+      let rx = 0;
+      let ry = 0;
+
+      stage.addEventListener("pointermove", (event) => {
+        const rect = stage.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+        const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+        ry = nx * 9;
+        rx = -ny * 8;
+        if (tiltRaf) return;
+        tiltRaf = window.requestAnimationFrame(() => {
+          frame.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.015)`;
+          tiltRaf = null;
+        });
+      });
+
+      stage.addEventListener("pointerleave", () => {
+        if (tiltRaf) {
+          window.cancelAnimationFrame(tiltRaf);
+          tiltRaf = null;
+        }
+        frame.style.transform = "";
+      });
+    }
+  }
+
   // Motion: card entrance on scroll + spring hover & tactile press.
   const motionGroups = Array.from(document.querySelectorAll("[data-motion-group]"));
   const motionCards = Array.from(document.querySelectorAll("[data-motion-card]"));
@@ -463,40 +689,46 @@
       const cards = Array.from(group.querySelectorAll("[data-motion-card]"));
       if (cards.length === 0) continue;
 
-      window.Motion.inView(
-        group,
-        () => {
-          for (const card of cards) card.dataset.entered = "true";
-          window.Motion.animate(
-            cards,
-            { opacity: [0, 1], y: [26, 0], scale: [0.98, 1] },
-            {
-              duration: 0.68,
-              delay: window.Motion.stagger(0.095),
-              ease: [0.22, 1, 0.36, 1]
-            }
-          );
-
-          const skillRows = Array.from(group.querySelectorAll(".skill-row"));
-          if (skillRows.length > 0) {
-            window.Motion.animate(
-              skillRows,
-              { opacity: [0, 1], x: [-12, 0] },
-              {
-                duration: 0.55,
-                delay: window.Motion.stagger(0.08, { startDelay: 0.14 }),
-                ease: [0.22, 1, 0.36, 1]
-              }
-            );
+      let revealed = false;
+      const revealGroup = () => {
+        if (revealed) return;
+        revealed = true;
+        for (const card of cards) card.dataset.entered = "true";
+        window.Motion.animate(
+          cards,
+          { opacity: [0, 1], y: [26, 0], scale: [0.98, 1] },
+          {
+            duration: 0.68,
+            delay: window.Motion.stagger(0.095),
+            ease: [0.22, 1, 0.36, 1]
           }
-        },
-        { amount: 0.08 }
-      );
+        );
+      };
+
+      window.Motion.inView(group, revealGroup, { amount: "some" });
+      if (window.ScrollTrigger) {
+        window.ScrollTrigger.create({
+          trigger: group,
+          start: "top 95%",
+          once: true,
+          onEnter: revealGroup,
+          onEnterBack: revealGroup
+        });
+      }
+      // Guarantee bottom-of-page groups reveal if already scrolled past or into view.
+      scrollSubscribers.add(() => {
+        if (revealed) return;
+        const rect = group.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+          revealGroup();
+        }
+      });
     }
 
     // Use Motion.hover on pointer devices (Motion.hover ignores touch events internally).
     if (typeof window.Motion.hover === "function") {
       for (const card of motionCards) {
+        if (card.id === "deck-viewport" || card.classList.contains("deck-meta-bar")) continue;
         window.Motion.hover(card, (element) => {
           window.Motion.animate(
             element,
