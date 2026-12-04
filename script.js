@@ -136,7 +136,7 @@
     applySkyPhase(phase);
   }
 
-  // Smooth scroll (Lenis) synced with GSAP ScrollTrigger.
+  // Smooth scroll (Lenis on fine-pointer desktop only; native 120Hz inertia on touch devices).
   let lenis = null;
   const scrollSubscribers = new Set();
   const notifyScrollSubscribers = (scrollY) => {
@@ -145,14 +145,15 @@
 
   if (window.gsap && window.ScrollTrigger) {
     window.gsap.registerPlugin(window.ScrollTrigger);
+    window.ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
-  if (window.Lenis && !reducedMotionQuery.matches) {
+  const useLenis = Boolean(window.Lenis && finePointerQuery.matches && !reducedMotionQuery.matches);
+  if (useLenis) {
     lenis = new window.Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.088,
       smoothWheel: true,
-      touchMultiplier: 1.35,
+      syncTouch: false,
       autoRaf: false
     });
 
@@ -174,12 +175,33 @@
       };
       window.requestAnimationFrame(lenisRaf);
     }
+  } else {
+    // Single rAF-coalesced native scroll dispatcher (zero double updates on mobile).
+    let scrollTicking = false;
+    window.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        scrollTicking = false;
+        notifyScrollSubscribers(window.scrollY);
+      });
+    }, { passive: true });
   }
 
-  window.addEventListener("scroll", () => {
-    if (window.ScrollTrigger) window.ScrollTrigger.update();
-    notifyScrollSubscribers(window.scrollY);
-  }, { passive: true });
+  // GPU-only gold scroll progress bar in header (zero layout reads during scroll).
+  const scrollProgressBar = document.getElementById("scroll-progress-bar");
+  if (scrollProgressBar) {
+    let maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    };
+    window.addEventListener("load", updateMaxScroll, { passive: true });
+    window.addEventListener("resize", updateMaxScroll, { passive: true });
+    scrollSubscribers.add((scrollY) => {
+      const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
+      scrollProgressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    });
+  }
 
   // Frosted header surface appears only once the user scrolls into content.
   const siteHeader = document.getElementById("atas");
@@ -223,9 +245,8 @@
     });
   }
 
-  // Route in-page anchor links through Lenis for consistent smooth scroll.
+  // Route in-page anchor links smoothly via Lenis (desktop) or native smooth scrollTo (mobile).
   document.addEventListener("click", (event) => {
-    if (!lenis) return;
     const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
     if (!link) return;
     const hash = link.getAttribute("href");
@@ -234,11 +255,21 @@
     if (!target) return;
     event.preventDefault();
     closeMobileNav();
-    if (hash === "#atas") {
-      lenis.scrollTo(0, { duration: 1.05 });
-    } else {
-      lenis.scrollTo(target, { offset: -72, duration: 1.15 });
+    if (lenis) {
+      if (hash === "#atas") {
+        lenis.scrollTo(0, { duration: 1.05 });
+      } else {
+        lenis.scrollTo(target, { offset: -72, duration: 1.15 });
+      }
+      return;
     }
+    const top = hash === "#atas"
+      ? 0
+      : Math.max(0, target.getBoundingClientRect().top + window.scrollY - 72);
+    window.scrollTo({
+      top,
+      behavior: reducedMotionQuery.matches ? "auto" : "smooth"
+    });
   });
 
   // Typewriter role cycle.
@@ -453,26 +484,45 @@
 
   setupHeadingAnimations();
 
-  // GSAP ScrollTrigger: multi-layer Klaten hero parallax + subtle artwork depth.
+  // GSAP ScrollTrigger: butter-smooth GPU hero parallax + cinematic hero glide.
   if (window.gsap && window.ScrollTrigger && !reducedMotionQuery.matches) {
     const heroEl = document.querySelector(".hero");
+    const heroContentEl = document.querySelector(".hero-content");
     const parallaxLayers = Array.from(document.querySelectorAll("[data-parallax]"));
+    const isCompact = window.innerWidth < 768;
+    const scrubVal = isCompact ? true : 0.28;
+
     if (heroEl && parallaxLayers.length > 0) {
-      const isCompact = window.innerWidth < 768;
       for (const layer of parallaxLayers) {
         const speed = parseFloat(layer.dataset.parallax || "0.2");
-        const travel = isCompact ? speed * 26 : speed * 42;
+        const travel = isCompact ? speed * 22 : speed * 40;
         window.gsap.to(layer, {
           yPercent: -travel,
+          force3D: true,
           ease: "none",
           scrollTrigger: {
             trigger: heroEl,
             start: "top top",
             end: "bottom top",
-            scrub: 0.45
+            scrub: scrubVal
           }
         });
       }
+    }
+
+    if (heroEl && heroContentEl) {
+      window.gsap.to(heroContentEl, {
+        y: isCompact ? -28 : -54,
+        opacity: 0.16,
+        force3D: true,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroEl,
+          start: "top top",
+          end: "bottom 35%",
+          scrub: scrubVal
+        }
+      });
     }
 
     if (window.innerWidth >= 860) {
@@ -480,15 +530,16 @@
       for (const card of parallaxCards) {
         window.gsap.fromTo(
           card,
-          { y: 18 },
+          { y: 16 },
           {
             y: -14,
+            force3D: true,
             ease: "none",
             scrollTrigger: {
               trigger: card,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.5
+              scrub: 0.35
             }
           }
         );
@@ -696,10 +747,10 @@
         for (const card of cards) card.dataset.entered = "true";
         window.Motion.animate(
           cards,
-          { opacity: [0, 1], y: [26, 0], scale: [0.98, 1] },
+          { opacity: [0, 1], y: [20, 0] },
           {
-            duration: 0.68,
-            delay: window.Motion.stagger(0.095),
+            duration: 0.58,
+            delay: window.Motion.stagger(0.075),
             ease: [0.22, 1, 0.36, 1]
           }
         );
@@ -715,14 +766,6 @@
           onEnterBack: revealGroup
         });
       }
-      // Guarantee bottom-of-page groups reveal if already scrolled past or into view.
-      scrollSubscribers.add(() => {
-        if (revealed) return;
-        const rect = group.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-          revealGroup();
-        }
-      });
     }
 
     // Use Motion.hover on pointer devices (Motion.hover ignores touch events internally).
@@ -1319,17 +1362,18 @@
     let rafId = null;
     let contextLost = false;
     const IDLE_FPS_MS = 1000 / 30;
-    const SCROLL_FPS_MS = 1000 / 15;
+    const SCROLL_FPS_MS = 1000 / 18;
+    const isTouchDevice = !finePointerQuery.matches;
 
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const isCompact = Math.min(w, h) < 600;
-      const maxEdge = isCompact ? 360 : 680;
-      const maxScale = isCompact ? 0.5 : 0.65;
+      const maxEdge = isCompact ? 320 : 640;
+      const maxScale = isCompact ? 0.45 : 0.6;
       const scale = Math.min(maxScale, maxEdge / Math.max(w, h, 1));
-      canvas.width = Math.max(180, Math.round(w * scale));
-      canvas.height = Math.max(180, Math.round(h * scale));
+      canvas.width = Math.max(160, Math.round(w * scale));
+      canvas.height = Math.max(160, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
@@ -1377,12 +1421,16 @@
     const loop = (ts) => {
       rafId = null;
       if (!shouldAnimate()) return;
-      const frameBudget = (ts - lastScrollTs) < 160 ? SCROLL_FPS_MS : IDLE_FPS_MS;
-      if (ts - lastRenderTs >= frameBudget) {
-        const dt = Math.min(0.1, (ts - (lastRenderTs || ts)) / 1000);
-        lastRenderTs = ts;
-        simTime += dt;
-        drawFrame(Math.min(1, dt * 2.2));
+      // On touch devices, yield GPU completely to 60-120fps scroll inertia while actively scrolling
+      const scrollingNow = (ts - lastScrollTs) < 160;
+      if (!(isTouchDevice && scrollingNow)) {
+        const frameBudget = scrollingNow ? SCROLL_FPS_MS : IDLE_FPS_MS;
+        if (ts - lastRenderTs >= frameBudget) {
+          const dt = Math.min(0.1, (ts - (lastRenderTs || ts)) / 1000);
+          lastRenderTs = ts;
+          simTime += dt;
+          drawFrame(Math.min(1, dt * 2.2));
+        }
       }
       rafId = window.requestAnimationFrame(loop);
     };
@@ -1459,9 +1507,9 @@
     };
   }
 
-  // 3D Hanging Lanyard Intro Gate (no drag; tap card to flip, tap strap to cut & open site).
+  // 3D Hanging Lanyard Intro Gate (no drag; tap card to flip smoothly with zero refresh, tap strap to cut & open site).
   const lanyardGate = document.getElementById("lanyard-gate");
-  const lanyardRig = document.getElementById("lanyard-rig");
+  const lanyardStage = lanyardGate ? lanyardGate.querySelector(".lanyard-stage") : null;
   const lanyardStrapBtn = document.getElementById("lanyard-strap-btn");
   const lanyardCardBtn = document.getElementById("lanyard-card-btn");
   const lanyardCardRotor = document.getElementById("lanyard-card-rotor");
@@ -1475,22 +1523,10 @@
     let isCutting = false;
     let revealTimer = null;
     let hideTimer = null;
-    let nudgeTimer = null;
 
     if (lenis && document.body.classList.contains("is-lanyard-locked")) {
       lenis.stop();
     }
-
-    const triggerRigNudge = () => {
-      if (!lanyardRig || reducedMotionQuery.matches || isCutting) return;
-      lanyardRig.classList.remove("is-nudged");
-      void lanyardRig.offsetWidth;
-      lanyardRig.classList.add("is-nudged");
-      if (nudgeTimer) window.clearTimeout(nudgeTimer);
-      nudgeTimer = window.setTimeout(() => {
-        lanyardRig.classList.remove("is-nudged");
-      }, 860);
-    };
 
     const setFlipped = (next) => {
       isFlipped = Boolean(next);
@@ -1544,17 +1580,16 @@
       document.body.classList.add("is-lanyard-locked");
       if (lenis) lenis.stop();
 
-      if (lanyardRig && !reducedMotionQuery.matches) {
-        lanyardRig.style.animation = "none";
-        void lanyardRig.offsetWidth;
-        lanyardRig.style.animation = "";
+      if (lanyardStage && !reducedMotionQuery.matches) {
+        lanyardStage.style.animation = "none";
+        void lanyardStage.offsetWidth;
+        lanyardStage.style.animation = "";
       }
     };
 
     lanyardCardBtn.addEventListener("click", () => {
       if (isCutting) return;
       setFlipped(!isFlipped);
-      triggerRigNudge();
     });
 
     lanyardStrapBtn.addEventListener("click", cutStrapAndEnter);
