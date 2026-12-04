@@ -364,11 +364,17 @@
       fadeRaf = window.requestAnimationFrame(step);
     };
 
+    const setSvgHidden = (el, hide) => {
+      if (!el) return;
+      if (hide) el.setAttribute("hidden", "");
+      else el.removeAttribute("hidden");
+    };
+
     const syncAudioUI = (playing) => {
       audioPlayBtn.setAttribute("aria-pressed", String(playing));
       audioPlayBtn.setAttribute("aria-label", playing ? "Jeda Bertaut" : "Putar Bertaut oleh Nadin Amizah");
-      if (iconPlay) iconPlay.hidden = playing;
-      if (iconPause) iconPause.hidden = !playing;
+      setSvgHidden(iconPlay, playing);
+      setSvgHidden(iconPause, !playing);
     };
 
     const startPlayback = async (withFade) => {
@@ -483,8 +489,8 @@
       audioEl.muted = !audioEl.muted;
       audioMuteBtn.setAttribute("aria-pressed", String(audioEl.muted));
       audioMuteBtn.setAttribute("aria-label", audioEl.muted ? "Aktifkan suara musik" : "Bisukan musik");
-      if (volOnIcon) volOnIcon.hidden = audioEl.muted;
-      if (volOffIcon) volOffIcon.hidden = !audioEl.muted;
+      setSvgHidden(volOnIcon, audioEl.muted);
+      setSvgHidden(volOffIcon, !audioEl.muted);
     });
   }
 
