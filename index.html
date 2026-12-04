@@ -27,13 +27,276 @@
     })();
   </script>
 </head>
-<body>
+<body class="is-lanyard-locked">
   <a class="skip-link" href="#konten-utama">Lompat ke konten utama</a>
 
   <div class="sky-backdrop" aria-hidden="true">
     <div class="sky-fallback" id="sky-fallback"></div>
     <canvas id="sky-canvas" class="sky-canvas"></canvas>
     <div class="sky-atmosphere-veil"></div>
+  </div>
+
+  <!-- Interactive 3D Hanging Lanyard Gate: tap card to flip, tap strap to snip & enter -->
+  <div
+    class="lanyard-gate"
+    id="lanyard-gate"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lanyard-card-name"
+  >
+    <div class="lanyard-atmosphere" aria-hidden="true"></div>
+
+    <div class="lanyard-stage">
+      <div class="lanyard-rig" id="lanyard-rig">
+        <!-- Interactive clickable strap: snip to release card & enter website -->
+        <button
+          type="button"
+          class="lanyard-strap-btn"
+          id="lanyard-strap-btn"
+          aria-label="Potong tali lanyard untuk masuk ke halaman utama"
+        >
+          <span class="strap-segment strap-upper" aria-hidden="true">
+            <span class="strap-weave"></span>
+            <span class="strap-print">QODRIALFAUJA · PASS 01 · KLATEN ·</span>
+          </span>
+
+          <span class="strap-cut-zone" aria-hidden="true">
+            <span class="strap-cut-line"></span>
+            <span class="strap-cut-flash"></span>
+            <span class="strap-sparks">
+              <span class="strap-spark s1"></span>
+              <span class="strap-spark s2"></span>
+              <span class="strap-spark s3"></span>
+              <span class="strap-spark s4"></span>
+              <span class="strap-spark s5"></span>
+              <span class="strap-spark s6"></span>
+            </span>
+            <span class="strap-cut-pill">
+              <svg class="strap-scissors" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line class="scissor-blade-top" x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line class="scissor-blade-bot" x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+              <span class="strap-cut-label">Potong tali</span>
+            </span>
+          </span>
+        </button>
+
+        <!-- Falling payload: lower strap stub + metal clasp + 3D flippable ID card -->
+        <div class="lanyard-payload" id="lanyard-payload">
+          <div class="strap-segment strap-lower" aria-hidden="true">
+            <span class="strap-weave"></span>
+            <span class="strap-print">QODRIALFAUJA · PASS 01 ·</span>
+            <span class="strap-fray"></span>
+          </div>
+
+          <div class="lanyard-hardware" aria-hidden="true">
+            <span class="hw-collar"></span>
+            <span class="hw-swivel"></span>
+            <span class="hw-hook"></span>
+            <span class="hw-clip"></span>
+          </div>
+
+          <div class="lanyard-card-scene">
+            <button
+              type="button"
+              class="lanyard-card-btn"
+              id="lanyard-card-btn"
+              aria-pressed="false"
+              aria-label="Ketuk kartu untuk membalik sisi depan dan belakang"
+            >
+              <span class="lanyard-card-rotor" id="lanyard-card-rotor">
+                <!-- FRONT FACE: Web-matched Developer Pass -->
+                <span class="lanyard-face lanyard-front">
+                  <span class="lcard-bg-grid" aria-hidden="true"></span>
+                  <span class="lcard-dusk-glow" aria-hidden="true"></span>
+                  <span class="lcard-slot" aria-hidden="true"></span>
+
+                  <span class="lcard-top">
+                    <span class="lcard-top-left">
+                      <span class="lcard-mono-badge" aria-hidden="true">Q</span>
+                      <span class="lcard-loc">KLATEN · ID</span>
+                    </span>
+                    <span class="lcard-pass-pill">
+                      <span class="lcard-pass-dot" aria-hidden="true"></span>
+                      <span>PASS // 01</span>
+                    </span>
+                  </span>
+
+                  <span class="lcard-hairline" aria-hidden="true"></span>
+
+                  <span class="lcard-backdrop-title" aria-hidden="true">DEVELOPER</span>
+                  <span class="lcard-halo" aria-hidden="true"></span>
+
+                  <span class="lcard-side lcard-side-left" aria-hidden="true">FOMO · PENASARAN · NYOBA · BOSEN</span>
+                  <span class="lcard-side lcard-side-right" aria-hidden="true">QODRIALFAUJA.MY.ID</span>
+
+                  <span class="lcard-portrait-wrap">
+                    <img
+                      class="lcard-portrait"
+                      src="./assets/img/fauzan-portrait.webp"
+                      width="760"
+                      height="1393"
+                      loading="eager"
+                      decoding="sync"
+                      fetchpriority="high"
+                      draggable="false"
+                      alt="Potret Qodri Alfauja (Fauzan)"
+                    >
+                  </span>
+
+                  <span class="lcard-footer">
+                    <span class="lcard-footer-rule" aria-hidden="true"></span>
+                    <span class="lcard-footer-row">
+                      <span class="lcard-identity">
+                        <span class="lcard-role">PELAJAR · DEVELOPER</span>
+                        <span class="lcard-name" id="lanyard-card-name" translate="no">Qodri Alfauja</span>
+                        <span class="lcard-aka" translate="no">Fauzan</span>
+                        <span class="lcard-barcode" aria-hidden="true">
+                          <svg viewBox="0 0 180 18" preserveAspectRatio="none">
+                            <rect x="0" y="0" width="5" height="18" fill="currentColor"/>
+                            <rect x="8" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="13" y="0" width="7" height="18" fill="currentColor"/>
+                            <rect x="24" y="0" width="3" height="18" fill="currentColor"/>
+                            <rect x="30" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="36" y="0" width="6" height="18" fill="currentColor"/>
+                            <rect x="46" y="0" width="9" height="18" fill="currentColor"/>
+                            <rect x="59" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="65" y="0" width="5" height="18" fill="currentColor"/>
+                            <rect x="74" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="80" y="0" width="8" height="18" fill="currentColor"/>
+                            <rect x="92" y="0" width="3" height="18" fill="currentColor"/>
+                            <rect x="99" y="0" width="5" height="18" fill="currentColor"/>
+                            <rect x="108" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="114" y="0" width="9" height="18" fill="currentColor"/>
+                            <rect x="127" y="0" width="4" height="18" fill="currentColor"/>
+                            <rect x="135" y="0" width="2" height="18" fill="currentColor"/>
+                            <rect x="141" y="0" width="7" height="18" fill="currentColor"/>
+                            <rect x="152" y="0" width="3" height="18" fill="currentColor"/>
+                            <rect x="159" y="0" width="6" height="18" fill="currentColor"/>
+                            <rect x="169" y="0" width="4" height="18" fill="currentColor"/>
+                            <rect x="176" y="0" width="4" height="18" fill="currentColor"/>
+                          </svg>
+                        </span>
+                      </span>
+
+                      <span class="lcard-qr-col" aria-hidden="true">
+                        <span class="lcard-qr-box">
+                          <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
+                            <path fill="currentColor" d="M0 0h5v5H0zm1 1v3h3V1zm1 1h1v1H2zm4-2h1v1H6zm2 0h3v3H8zm1 1v1h1V1zM6 2h1v2H6zm3 2h2v1H9zM0 6h1v1H0zm2 0h2v1H2zm3 0h1v2H5zm2 0h2v1H7zm3 0h1v2h-1zM1 7h1v2H1zm3 1h1v1H4zm3 0h2v1H7zM0 9h3v2H0zm1 1v0h1v0zm3-1h2v2H4zm3 1h1v1H7zm2-1h2v2H9z"/>
+                          </svg>
+                        </span>
+                        <span class="lcard-qr-id">ID · 2026</span>
+                      </span>
+                    </span>
+                  </span>
+
+                  <span class="lcard-sheen" aria-hidden="true"></span>
+                </span>
+
+                <!-- BACK FACE: Personal Dossier & Spec Sheet -->
+                <span class="lanyard-face lanyard-back">
+                  <span class="lcard-bg-grid" aria-hidden="true"></span>
+                  <span class="lcard-back-glow" aria-hidden="true"></span>
+                  <span class="lcard-slot" aria-hidden="true"></span>
+
+                  <span class="lcard-back-inner">
+                    <span class="lcard-top">
+                      <span class="lcard-top-left">
+                        <span class="lcard-mono-badge" aria-hidden="true">Q</span>
+                        <span class="lcard-loc">DOSSIER // 01</span>
+                      </span>
+                      <span class="lcard-coord">7°42'S 110°36'E</span>
+                    </span>
+
+                    <span class="lcard-hairline lcard-hairline-gold" aria-hidden="true"></span>
+
+                    <span class="lcard-back-quote">
+                      “liat hal baru dikit langsung penasaran, nyoba sampe lupa waktu — siklus jalan terus.”
+                    </span>
+
+                    <span class="lcard-spec-grid">
+                      <span class="lcard-spec-item">
+                        <span class="lcard-spec-key">PANGGILAN</span>
+                        <span class="lcard-spec-val" translate="no">Fauzan</span>
+                      </span>
+                      <span class="lcard-spec-item">
+                        <span class="lcard-spec-key">DOMISILI</span>
+                        <span class="lcard-spec-val">Klaten, ID</span>
+                      </span>
+                      <span class="lcard-spec-item">
+                        <span class="lcard-spec-key">STATUS</span>
+                        <span class="lcard-spec-val">Pelajar · Dev</span>
+                      </span>
+                      <span class="lcard-spec-item">
+                        <span class="lcard-spec-key">PROYEK</span>
+                        <span class="lcard-spec-val" translate="no">Velamare</span>
+                      </span>
+                    </span>
+
+                    <span class="lcard-back-section">
+                      <span class="lcard-spec-key">SIKLUS UTAMA</span>
+                      <span class="lcard-cycle-track">
+                        <span>Fomo</span>
+                        <span class="lcard-cycle-sep" aria-hidden="true">→</span>
+                        <span>Penasaran</span>
+                        <span class="lcard-cycle-sep" aria-hidden="true">→</span>
+                        <span>Nyoba</span>
+                        <span class="lcard-cycle-sep" aria-hidden="true">→</span>
+                        <span>Bosen</span>
+                      </span>
+                    </span>
+
+                    <span class="lcard-back-section">
+                      <span class="lcard-spec-key">BIASA DIKULIK</span>
+                      <span class="lcard-back-tags">
+                        <span class="lcard-btag">Vibe Coding</span>
+                        <span class="lcard-btag">Prompting</span>
+                        <span class="lcard-btag">Otomotif TKR</span>
+                        <span class="lcard-btag">Bot &amp; Web</span>
+                      </span>
+                    </span>
+
+                    <span class="lcard-back-foot">
+                      <span class="lcard-back-serial">
+                        <span class="lcard-pass-dot" aria-hidden="true"></span>
+                        <span>QA-2026-KLT · VERIFIED</span>
+                      </span>
+                      <span class="lcard-back-cue">Ketuk untuk balik</span>
+                    </span>
+                  </span>
+
+                  <span class="lcard-sheen" aria-hidden="true"></span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lanyard-hints" aria-hidden="true">
+      <span class="lanyard-hint-chip">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span>Ketuk kartu: balik</span>
+      </span>
+      <span class="lanyard-hint-sep"></span>
+      <span class="lanyard-hint-chip lanyard-hint-gold">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>
+        <span>Ketuk tali: masuk</span>
+      </span>
+    </div>
   </div>
 
   <header class="site-header" id="atas">
@@ -48,22 +311,33 @@
         <a class="nav-link" href="#keahlian">Keahlian</a>
         <a class="nav-link" href="#proyek">Proyek</a>
         <a class="nav-link" href="#kontak">Kontak</a>
+        <button type="button" class="nav-pass-btn" id="reopen-lanyard-desktop" aria-label="Tampilkan kartu lanyard kembali">
+          <span class="nav-pass-dot" aria-hidden="true"></span>
+          <span>Pass</span>
+        </button>
       </nav>
 
-      <button
-        type="button"
-        class="menu-toggle"
-        id="menu-toggle"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        aria-label="Buka menu navigasi"
-      >
-        <span>Menu</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <line x1="3" y1="8" x2="21" y2="8"></line>
-          <line x1="3" y1="16" x2="21" y2="16"></line>
-        </svg>
-      </button>
+      <div class="header-mobile-actions">
+        <button type="button" class="nav-pass-btn nav-pass-mobile" id="reopen-lanyard-mobile" aria-label="Tampilkan kartu lanyard kembali">
+          <span class="nav-pass-dot" aria-hidden="true"></span>
+          <span>Pass</span>
+        </button>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Buka menu navigasi"
+        >
+          <span>Menu</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="8" x2="21" y2="8"></line>
+            <line x1="3" y1="16" x2="21" y2="16"></line>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi seluler" hidden>

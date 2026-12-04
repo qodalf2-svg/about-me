@@ -1708,6 +1708,1085 @@ html.has-motion [data-motion-card]:not([data-entered="true"]) {
   }
 }
 
+/* ==========================================================================
+   Header Pass Re-open Button
+   ========================================================================== */
+.header-mobile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-pass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(245, 242, 235, 0.06);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.24s var(--ease-out), border-color 0.24s var(--ease-out), transform 0.24s var(--ease-out);
+}
+
+.nav-pass-btn:hover {
+  background: rgba(242, 198, 109, 0.14);
+  border-color: rgba(242, 198, 109, 0.55);
+  transform: translateY(-1px);
+}
+
+.nav-pass-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nav-pass-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tag-dot);
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.75);
+}
+
+@media (min-width: 760px) {
+  .header-mobile-actions {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   3D Hanging Lanyard Intro Gate (Tap card to flip, tap strap to snip & enter)
+   ========================================================================== */
+body.is-lanyard-locked {
+  overflow: hidden;
+  touch-action: none;
+}
+
+body.is-lanyard-locked .site-header,
+body.is-lanyard-locked main,
+body.is-lanyard-locked .audio-pill {
+  transform: scale(0.985);
+  opacity: 0.48;
+  pointer-events: none;
+  user-select: none;
+}
+
+.site-header,
+main,
+.audio-pill {
+  transition: transform 0.55s var(--ease-out), opacity 0.48s var(--ease-out);
+}
+
+.lanyard-gate {
+  --lcard-w: clamp(256px, min(78vw, calc((100svh - 246px) * 0.667)), 336px);
+  --strap-w: clamp(30px, 7vw, 38px);
+  --strap-upper-h: clamp(74px, 13.5svh, 126px);
+  --strap-lower-h: clamp(30px, 4.8svh, 44px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 1;
+  transition: opacity 0.52s var(--ease-out);
+}
+
+.lanyard-gate.is-revealing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lanyard-atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 42%, rgba(233, 201, 170, 0.08) 0%, rgba(7, 13, 27, 0.56) 56%, rgba(4, 8, 18, 0.84) 100%);
+  backdrop-filter: blur(10px) saturate(1.08);
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  transition: backdrop-filter 0.52s var(--ease-out), opacity 0.52s var(--ease-out);
+}
+
+.lanyard-gate.is-revealing .lanyard-atmosphere {
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+}
+
+.lanyard-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  perspective: 1400px;
+}
+
+/* Hanging assembly anchored at top edge — gentle breeze sway, NO drag */
+.lanyard-rig {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0%;
+  animation: lanyardDropIn 0.9s var(--ease-out) both, lanyardSway 6.2s ease-in-out 0.9s infinite;
+  will-change: transform;
+}
+
+.lanyard-rig.is-nudged {
+  animation: lanyardNudge 0.85s var(--ease-out) both, lanyardSway 6.2s ease-in-out 0.85s infinite;
+}
+
+.lanyard-gate.is-cutting .lanyard-rig {
+  animation: none;
+}
+
+@keyframes lanyardDropIn {
+  0% {
+    transform: translateY(-38px) rotate(-2.2deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(5px) rotate(1.1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes lanyardSway {
+  0%, 100% {
+    transform: rotate(-1.45deg);
+  }
+  50% {
+    transform: rotate(1.45deg);
+  }
+}
+
+@keyframes lanyardNudge {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(2.6deg); }
+  58% { transform: rotate(-1.6deg); }
+  100% { transform: rotate(-1.45deg); }
+}
+
+/* Interactive clickable lanyard strap */
+.lanyard-strap-btn {
+  position: relative;
+  z-index: 6;
+  width: 220px;
+  min-height: calc(var(--strap-upper-h) + 12px);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.lanyard-strap-btn:focus-visible .strap-cut-pill {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.strap-segment {
+  position: relative;
+  width: var(--strap-w);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #0b1220 0%, #162136 16%, #1c2942 50%, #152034 84%, #09101c 100%);
+  border-left: 1px solid rgba(245, 242, 235, 0.16);
+  border-right: 1px solid rgba(245, 242, 235, 0.16);
+  box-shadow: 0 8px 22px rgba(2, 6, 14, 0.55);
+}
+
+.strap-upper {
+  height: var(--strap-upper-h);
+  transform-origin: 50% 0%;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+}
+
+.strap-lower {
+  height: var(--strap-lower-h);
+  margin-top: -12px;
+  border-radius: 0 0 3px 3px;
+}
+
+.strap-weave {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 4px);
+}
+
+.strap-print {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+  color: rgba(245, 242, 235, 0.34);
+  pointer-events: none;
+}
+
+/* Cut marker right at the snip seam */
+.strap-cut-zone {
+  position: relative;
+  width: var(--strap-w);
+  height: 12px;
+  margin-top: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.strap-cut-line {
+  width: calc(var(--strap-w) + 18px);
+  height: 2px;
+  border-top: 1.8px dashed rgba(242, 198, 109, 0.85);
+  filter: drop-shadow(0 0 6px rgba(242, 198, 109, 0.55));
+  transition: width 0.25s var(--ease-out), border-color 0.25s ease, opacity 0.2s ease;
+}
+
+.lanyard-strap-btn:hover .strap-cut-line {
+  width: calc(var(--strap-w) + 30px);
+  border-top-color: #fde08d;
+}
+
+.strap-cut-pill {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: rgba(9, 16, 31, 0.82);
+  border: 1px solid rgba(242, 198, 109, 0.42);
+  color: #f7e4b4;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(2, 6, 14, 0.48);
+  animation: cutPillPulse 2.8s ease-in-out infinite;
+  transition: transform 0.24s var(--ease-out), background 0.24s ease, border-color 0.24s ease, opacity 0.2s ease;
+}
+
+.lanyard-strap-btn:hover .strap-cut-pill {
+  background: rgba(242, 198, 109, 0.18);
+  border-color: rgba(242, 198, 109, 0.85);
+  transform: translateY(-50%) translateX(-2px) scale(1.04);
+}
+
+.strap-scissors {
+  flex: none;
+  color: var(--accent-gold);
+  transition: transform 0.22s var(--ease-out);
+}
+
+.lanyard-strap-btn:hover .strap-scissors {
+  transform: rotate(-14deg) scale(1.08);
+}
+
+@keyframes cutPillPulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(2, 6, 14, 0.48), 0 0 0 0 rgba(242, 198, 109, 0.24);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(2, 6, 14, 0.48), 0 0 0 5px rgba(242, 198, 109, 0);
+  }
+}
+
+/* Cut flash & sparks when snipped */
+.strap-cut-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #fff6d6 30%, #f2c66d 50%, #fff6d6 70%, transparent 100%);
+  transform: translate(-50%, -50%) scaleX(0);
+  opacity: 0;
+}
+
+.strap-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.strap-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 2px;
+  border-radius: 999px;
+  background: #f7d98b;
+  opacity: 0;
+}
+
+/* Cut animation state */
+.lanyard-gate.is-cutting .strap-cut-line {
+  opacity: 0;
+}
+
+.lanyard-gate.is-cutting .strap-cut-pill {
+  animation: none;
+  opacity: 0;
+  transform: translateY(-50%) translateX(8px) scale(0.86);
+}
+
+.lanyard-gate.is-cutting .strap-cut-flash {
+  animation: strapSnipFlash 0.28s var(--ease-out) forwards;
+}
+
+.lanyard-gate.is-cutting .strap-upper {
+  transform: translateY(-48px) rotate(-6deg) scaleY(0.86);
+  opacity: 0.45;
+  transition-delay: 0.05s;
+}
+
+.lanyard-gate.is-cutting .strap-spark.s1 { animation: sparkOut1 0.42s ease-out forwards; }
+.lanyard-gate.is-cutting .strap-spark.s2 { animation: sparkOut2 0.42s ease-out forwards; }
+.lanyard-gate.is-cutting .strap-spark.s3 { animation: sparkOut3 0.42s ease-out forwards; }
+.lanyard-gate.is-cutting .strap-spark.s4 { animation: sparkOut4 0.42s ease-out forwards; }
+.lanyard-gate.is-cutting .strap-spark.s5 { animation: sparkOut5 0.42s ease-out forwards; }
+.lanyard-gate.is-cutting .strap-spark.s6 { animation: sparkOut6 0.42s ease-out forwards; }
+
+@keyframes strapSnipFlash {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scaleX(0.15); }
+  35%  { opacity: 1; transform: translate(-50%, -50%) scaleX(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.4); }
+}
+
+@keyframes sparkOut1 { 0% { opacity: 1; transform: translate(0, 0) rotate(-25deg); } 100% { opacity: 0; transform: translate(-44px, -16px) rotate(-45deg); } }
+@keyframes sparkOut2 { 0% { opacity: 1; transform: translate(0, 0) rotate(12deg); }  100% { opacity: 0; transform: translate(-38px, 14px) rotate(35deg); } }
+@keyframes sparkOut3 { 0% { opacity: 1; transform: translate(0, 0) rotate(22deg); }  100% { opacity: 0; transform: translate(46px, -14px) rotate(48deg); } }
+@keyframes sparkOut4 { 0% { opacity: 1; transform: translate(0, 0) rotate(-18deg); } 100% { opacity: 0; transform: translate(40px, 16px) rotate(-32deg); } }
+@keyframes sparkOut5 { 0% { opacity: 1; transform: translate(0, 0) rotate(-65deg); } 100% { opacity: 0; transform: translate(-18px, -26px) rotate(-80deg); } }
+@keyframes sparkOut6 { 0% { opacity: 1; transform: translate(0, 0) rotate(65deg); }  100% { opacity: 0; transform: translate(22px, -22px) rotate(80deg); } }
+
+/* Falling payload (lower strap + metal clasp + card) */
+.lanyard-payload {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 8%;
+  will-change: transform, opacity;
+}
+
+.lanyard-gate.is-cutting .lanyard-payload {
+  animation: lanyardCardFall 0.72s cubic-bezier(0.54, 0.04, 0.88, 0.28) 0.06s forwards;
+}
+
+@keyframes lanyardCardFall {
+  0% {
+    transform: translateY(0) rotateZ(0deg) rotateX(0deg);
+    opacity: 1;
+  }
+  12% {
+    transform: translateY(10px) rotateZ(2.2deg) rotateX(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(118vh) rotateZ(14deg) rotateX(18deg);
+    opacity: 0.75;
+  }
+}
+
+/* Realistic gunmetal hardware clasp */
+.lanyard-hardware {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+  margin-bottom: -14px;
+  pointer-events: none;
+}
+
+.hw-collar {
+  width: calc(var(--strap-w) + 6px);
+  height: 11px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1a2130 0%, #525f77 32%, #8693aa 52%, #3a4457 78%, #161c28 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.hw-swivel {
+  width: 14px;
+  height: 10px;
+  margin-top: -1px;
+  border-radius: 4px 4px 6px 6px;
+  background: linear-gradient(90deg, #273041 0%, #7f8ca4 48%, #222938 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.hw-hook {
+  width: 18px;
+  height: 15px;
+  margin-top: -3px;
+  border-radius: 9px;
+  border: 3px solid #6b778d;
+  border-top-color: #9aa7be;
+  border-bottom-color: #3a4457;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.hw-clip {
+  width: 24px;
+  height: 11px;
+  margin-top: -5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #68758c 0%, #2a3345 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* 3D Flippable Card Container */
+.lanyard-card-scene {
+  position: relative;
+  z-index: 4;
+  width: var(--lcard-w);
+  aspect-ratio: 2 / 3;
+  perspective: 1400px;
+}
+
+.lanyard-card-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  text-align: left;
+  outline: none;
+  transform-style: preserve-3d;
+}
+
+.lanyard-card-btn:focus-visible .lanyard-face {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.lanyard-card-rotor {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lanyard-card-rotor.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.lanyard-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  container-type: inline-size;
+  background: linear-gradient(148deg, #0b1426 0%, #131e33 48%, #1a1a26 82%, #090f1b 100%);
+  border: 1.5px solid rgba(245, 242, 235, 0.24);
+  box-shadow:
+    0 28px 64px rgba(2, 6, 15, 0.72),
+    0 6px 18px rgba(2, 6, 15, 0.55),
+    inset 0 1px 0 rgba(245, 242, 235, 0.22);
+  color: #f5f2eb;
+  display: block;
+}
+
+.lanyard-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(152deg, #091121 0%, #111c30 50%, #161824 84%, #070d18 100%);
+}
+
+/* Shared card textures & slot */
+.lcard-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(245, 242, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 242, 235, 0.045) 1px, transparent 1px);
+  background-size: 5.5cqw 5.5cqw;
+  pointer-events: none;
+}
+
+.lcard-dusk-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(233, 201, 170, 0.22) 0%, rgba(139, 122, 158, 0.1) 46%, rgba(9, 15, 27, 0) 76%),
+    radial-gradient(circle at 50% 0%, rgba(245, 242, 235, 0.11) 0%, transparent 56%);
+  pointer-events: none;
+}
+
+.lcard-back-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(242, 198, 109, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 18% 82%, rgba(139, 122, 158, 0.12) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+.lcard-slot {
+  position: absolute;
+  top: 2.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 17%;
+  height: 2%;
+  border-radius: 999px;
+  background: #03070f;
+  border: 1px solid rgba(245, 242, 235, 0.24);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+  z-index: 6;
+}
+
+/* Front Face Layout (100% matched to devcard_v2_webmatch) */
+.lcard-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6.4% 5.4% 0;
+}
+
+.lcard-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.6cqw;
+}
+
+.lcard-mono-badge {
+  width: 5.6cqw;
+  height: 5.6cqw;
+  border-radius: 999px;
+  background: rgba(9, 15, 27, 0.56);
+  border: 1px solid rgba(245, 242, 235, 0.34);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 3.4cqw;
+  line-height: 1;
+  color: #f5f2eb;
+}
+
+.lcard-loc {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.95cqw;
+  letter-spacing: 0.12em;
+  color: #cfd5df;
+}
+
+.lcard-pass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 1.1cqw 2.4cqw;
+  border-radius: 999px;
+  background: rgba(245, 242, 235, 0.07);
+  border: 1px solid rgba(245, 242, 235, 0.22);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.75cqw;
+  letter-spacing: 0.1em;
+  color: #f5f2eb;
+}
+
+.lcard-pass-dot {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  border-radius: 999px;
+  background: #eab308;
+  flex: none;
+}
+
+.lcard-hairline {
+  position: relative;
+  z-index: 4;
+  display: block;
+  height: 1px;
+  margin: 2.8% 5.4% 0;
+  background: rgba(245, 242, 235, 0.16);
+}
+
+.lcard-hairline-gold::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18%;
+  height: 1.5px;
+  background: rgba(234, 179, 8, 0.85);
+}
+
+.lcard-backdrop-title {
+  position: absolute;
+  top: 13.8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13.2cqw;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: rgba(245, 242, 235, 0.12);
+  -webkit-text-stroke: 0.7px rgba(245, 242, 235, 0.34);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lcard-halo {
+  position: absolute;
+  top: 18.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 45cqw;
+  height: 45cqw;
+  border-radius: 999px;
+  border: 1px dashed rgba(245, 242, 235, 0.09);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lcard-side {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.65cqw;
+  letter-spacing: 0.24em;
+  color: rgba(207, 213, 223, 0.56);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lcard-side-left {
+  left: 4.2%;
+  transform: translate(-50%, -22%) rotate(-90deg);
+}
+
+.lcard-side-right {
+  right: 4.2%;
+  transform: translate(50%, -20%) rotate(-90deg);
+}
+
+.lcard-portrait-wrap {
+  position: absolute;
+  inset: 16.5% 0 0 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.lcard-portrait {
+  width: 78%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(4, 8, 16, 0.62));
+}
+
+.lcard-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 14cqw 5.4% 4.8%;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 17, 31, 0) 0%,
+    rgba(8, 17, 31, 0.84) 36%,
+    rgba(8, 17, 31, 0.96) 68%,
+    rgba(6, 13, 24, 1) 100%
+  );
+  display: block;
+}
+
+.lcard-footer-rule {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: rgba(245, 242, 235, 0.2);
+  margin-bottom: 3.4cqw;
+}
+
+.lcard-footer-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13%;
+  height: 2px;
+  background: rgba(234, 179, 8, 0.88);
+}
+
+.lcard-footer-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.lcard-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.lcard-role {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.85cqw;
+  letter-spacing: 0.16em;
+  color: #cfd5df;
+  margin-bottom: 1.4cqw;
+}
+
+.lcard-name {
+  font-family: var(--font-display);
+  font-size: 9.2cqw;
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  color: #f5f2eb;
+}
+
+.lcard-aka {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 4.8cqw;
+  line-height: 1.1;
+  color: rgba(207, 213, 223, 0.88);
+  padding-bottom: 1.2cqw;
+  margin-bottom: 2.2cqw;
+}
+
+.lcard-aka::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 112%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(234, 179, 8, 0.76);
+}
+
+.lcard-barcode {
+  display: block;
+  width: 34cqw;
+  height: 3.1cqw;
+  color: rgba(245, 242, 235, 0.72);
+}
+
+.lcard-barcode svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lcard-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+  flex: none;
+}
+
+.lcard-qr-box {
+  width: 14.6cqw;
+  height: 14.6cqw;
+  padding: 1.8cqw;
+  border-radius: 2.2cqw;
+  background: rgba(245, 242, 235, 0.06);
+  border: 1px solid rgba(245, 242, 235, 0.22);
+  color: #f5f2eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lcard-qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lcard-qr-id {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.65cqw;
+  letter-spacing: 0.14em;
+  color: rgba(207, 213, 223, 0.78);
+}
+
+/* Specular gloss sheen */
+.lcard-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(245, 242, 235, 0.1) 0%,
+    rgba(245, 242, 235, 0) 34%,
+    rgba(245, 242, 235, 0.05) 52%,
+    rgba(245, 242, 235, 0) 62%,
+    rgba(233, 201, 170, 0.07) 100%
+  );
+}
+
+/* Back Face Layout (Personal Dossier) */
+.lcard-back-inner {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 5%;
+}
+
+.lcard-coord {
+  font-family: var(--font-mono);
+  font-size: 1.75cqw;
+  letter-spacing: 0.08em;
+  color: rgba(207, 213, 223, 0.74);
+}
+
+.lcard-back-quote {
+  display: block;
+  margin: 5.4cqw 5.4% 0;
+  padding: 3.4cqw 3.8cqw;
+  border-radius: 2.6cqw;
+  background: rgba(245, 242, 235, 0.045);
+  border: 1px solid rgba(245, 242, 235, 0.12);
+  border-left: 2px solid rgba(234, 179, 8, 0.8);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 4.5cqw;
+  line-height: 1.32;
+  color: #f5f2eb;
+}
+
+.lcard-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.6cqw;
+  margin: 4.8cqw 5.4% 0;
+}
+
+.lcard-spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  padding: 2.6cqw 3cqw;
+  border-radius: 2.2cqw;
+  background: rgba(245, 242, 235, 0.035);
+  border: 1px solid rgba(245, 242, 235, 0.1);
+}
+
+.lcard-spec-key {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.65cqw;
+  letter-spacing: 0.15em;
+  color: rgba(207, 213, 223, 0.62);
+}
+
+.lcard-spec-val {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 3.15cqw;
+  color: #f5f2eb;
+}
+
+.lcard-back-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqw;
+  margin: 4.4cqw 5.4% 0;
+}
+
+.lcard-cycle-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 2.4cqw 3cqw;
+  border-radius: 2.2cqw;
+  background: rgba(242, 198, 109, 0.06);
+  border: 1px solid rgba(242, 198, 109, 0.24);
+  font-family: var(--font-mono);
+  font-size: 2.25cqw;
+  color: #f7e4b4;
+}
+
+.lcard-cycle-sep {
+  color: rgba(242, 198, 109, 0.65);
+}
+
+.lcard-back-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8cqw;
+}
+
+.lcard-btag {
+  padding: 1.5cqw 2.8cqw;
+  border-radius: 999px;
+  background: rgba(245, 242, 235, 0.06);
+  border: 1px solid rgba(245, 242, 235, 0.16);
+  font-family: var(--font-mono);
+  font-size: 2.1cqw;
+  color: #e4e9f2;
+}
+
+.lcard-back-foot {
+  margin-top: auto;
+  padding: 3.4cqw 5.4% 0;
+  border-top: 1px solid rgba(245, 242, 235, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+.lcard-back-serial {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-family: var(--font-mono);
+  font-size: 1.75cqw;
+  letter-spacing: 0.1em;
+  color: rgba(207, 213, 223, 0.8);
+}
+
+.lcard-back-cue {
+  font-family: var(--font-mono);
+  font-size: 1.75cqw;
+  letter-spacing: 0.06em;
+  color: #f2c66d;
+}
+
+/* Bottom subtle hint bar */
+.lanyard-hints {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 0 16px max(18px, env(safe-area-inset-bottom));
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(8, 15, 29, 0.72);
+  border: 1px solid rgba(245, 242, 235, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.28s ease, transform 0.3s ease;
+}
+
+.lanyard-gate.is-cutting .lanyard-hints {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.lanyard-hint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+
+.lanyard-hint-gold {
+  color: #f7e4b4;
+}
+
+.lanyard-hint-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(245, 242, 235, 0.34);
+}
+
+@media (max-width: 480px) {
+  .strap-cut-pill {
+    left: calc(100% + 10px);
+    padding: 5px 9px 5px 7px;
+    font-size: 0.64rem;
+  }
+
+  .lanyard-hints {
+    padding: 8px 14px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .lanyard-hint-chip {
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1721,12 +2800,15 @@ html.has-motion [data-motion-card]:not([data-entered="true"]) {
 
   .typewriter-cursor,
   .mote,
-  .about-lamp-glow {
+  .about-lamp-glow,
+  .lanyard-rig,
+  .strap-cut-pill {
     animation: none;
   }
 
   .deck-slot,
   .flip-card-inner,
+  .lanyard-card-rotor,
   .glass-panel,
   .sky-canvas,
   .audio-progress-fill,

@@ -943,6 +943,7 @@
 
     const triggerFromScroll = async () => {
       if (hasAutoStarted || userPausedManually) return;
+      if (document.body.classList.contains("is-lanyard-locked")) return;
       const started = await startPlayback(true);
       if (started) {
         hasAutoStarted = true;
@@ -1456,6 +1457,129 @@
         if (!shouldAnimate()) drawFrame(1.0);
       }
     };
+  }
+
+  // 3D Hanging Lanyard Intro Gate (no drag; tap card to flip, tap strap to cut & open site).
+  const lanyardGate = document.getElementById("lanyard-gate");
+  const lanyardRig = document.getElementById("lanyard-rig");
+  const lanyardStrapBtn = document.getElementById("lanyard-strap-btn");
+  const lanyardCardBtn = document.getElementById("lanyard-card-btn");
+  const lanyardCardRotor = document.getElementById("lanyard-card-rotor");
+  const reopenPassBtns = [
+    document.getElementById("reopen-lanyard-desktop"),
+    document.getElementById("reopen-lanyard-mobile")
+  ].filter(Boolean);
+
+  if (lanyardGate && lanyardStrapBtn && lanyardCardBtn && lanyardCardRotor) {
+    let isFlipped = false;
+    let isCutting = false;
+    let revealTimer = null;
+    let hideTimer = null;
+    let nudgeTimer = null;
+
+    if (lenis && document.body.classList.contains("is-lanyard-locked")) {
+      lenis.stop();
+    }
+
+    const triggerRigNudge = () => {
+      if (!lanyardRig || reducedMotionQuery.matches || isCutting) return;
+      lanyardRig.classList.remove("is-nudged");
+      void lanyardRig.offsetWidth;
+      lanyardRig.classList.add("is-nudged");
+      if (nudgeTimer) window.clearTimeout(nudgeTimer);
+      nudgeTimer = window.setTimeout(() => {
+        lanyardRig.classList.remove("is-nudged");
+      }, 860);
+    };
+
+    const setFlipped = (next) => {
+      isFlipped = Boolean(next);
+      lanyardCardRotor.classList.toggle("is-flipped", isFlipped);
+      lanyardCardBtn.setAttribute("aria-pressed", String(isFlipped));
+      lanyardCardBtn.setAttribute(
+        "aria-label",
+        isFlipped
+          ? "Kartu sedang di sisi belakang. Ketuk untuk kembali ke sisi depan."
+          : "Ketuk kartu untuk membalik sisi depan dan belakang."
+      );
+    };
+
+    const cutStrapAndEnter = () => {
+      if (isCutting) return;
+      isCutting = true;
+
+      if (revealTimer) window.clearTimeout(revealTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
+
+      lanyardCardBtn.style.transform = "";
+      lanyardGate.classList.add("is-cutting");
+
+      const reduce = reducedMotionQuery.matches;
+      const revealDelay = reduce ? 40 : 340;
+      const hideDelay = reduce ? 120 : 880;
+
+      revealTimer = window.setTimeout(() => {
+        lanyardGate.classList.add("is-revealing");
+        document.body.classList.remove("is-lanyard-locked");
+      }, revealDelay);
+
+      hideTimer = window.setTimeout(() => {
+        lanyardGate.hidden = true;
+        lanyardGate.classList.remove("is-cutting", "is-revealing");
+        isCutting = false;
+        if (lenis) lenis.start();
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      }, hideDelay);
+    };
+
+    const reopenLanyardGate = () => {
+      if (revealTimer) window.clearTimeout(revealTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
+
+      isCutting = false;
+      setFlipped(false);
+      lanyardCardBtn.style.transform = "";
+      lanyardGate.classList.remove("is-cutting", "is-revealing");
+      lanyardGate.hidden = false;
+      document.body.classList.add("is-lanyard-locked");
+      if (lenis) lenis.stop();
+
+      if (lanyardRig && !reducedMotionQuery.matches) {
+        lanyardRig.style.animation = "none";
+        void lanyardRig.offsetWidth;
+        lanyardRig.style.animation = "";
+      }
+    };
+
+    lanyardCardBtn.addEventListener("click", () => {
+      if (isCutting) return;
+      setFlipped(!isFlipped);
+      triggerRigNudge();
+    });
+
+    lanyardStrapBtn.addEventListener("click", cutStrapAndEnter);
+
+    for (const btn of reopenPassBtns) {
+      btn.addEventListener("click", reopenLanyardGate);
+    }
+
+    // Subtle hover tilt on fine pointers only (strictly NO drag/pull interaction)
+    if (finePointerQuery.matches) {
+      lanyardCardBtn.addEventListener("pointermove", (event) => {
+        if (reducedMotionQuery.matches || isCutting) return;
+        const rect = lanyardCardBtn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        const rx = (-ny * 7).toFixed(2);
+        const ry = (nx * 9).toFixed(2);
+        lanyardCardBtn.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }, { passive: true });
+
+      lanyardCardBtn.addEventListener("pointerleave", () => {
+        lanyardCardBtn.style.transform = "";
+      }, { passive: true });
+    }
   }
 
   const skyCanvas = document.getElementById("sky-canvas");
