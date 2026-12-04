@@ -99,6 +99,23 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 @media (pointer: fine) {
   html {
     overscroll-behavior: none;
@@ -221,7 +238,7 @@ button:disabled {
   border: 1px solid var(--hairline);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  transition: border-color 220ms var(--ease-out), transform 240ms var(--ease-out);
+  transition: border-color 220ms var(--ease-out);
 }
 
 .spotlight-card {
@@ -399,10 +416,13 @@ button:disabled {
 }
 
 .hero {
+  min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   padding-top: calc(var(--header-h) + env(safe-area-inset-top) + clamp(18px, 3vh, 36px));
-  padding-bottom: clamp(28px, 5vh, 52px);
+  padding-bottom: clamp(96px, 13vh, 132px);
 }
 
 .hero-layout {
@@ -569,10 +589,42 @@ button:disabled {
   font-family: var(--font-display);
   font-size: clamp(2rem, 5.5vw, 3rem);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--ink-hero);
   text-shadow: var(--hero-shadow);
+}
+
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.section-title.is-revealed .word-mask {
+  overflow: visible;
+}
+
+.word-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.rn-highlight {
+  display: inline-block;
+  position: relative;
+  padding-inline: 0.04em;
+}
+
+.rn-highlight[data-rn-type="circle"] {
+  margin-left: 0.12em;
+}
+
+svg.rough-annotation {
+  pointer-events: none;
+  z-index: 2;
 }
 
 .about-grid {
@@ -635,6 +687,55 @@ button:disabled {
   color: var(--ink-primary);
 }
 
+.skills-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.skills-visual {
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.lottie-stage {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+}
+
+.lottie-stage svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.skills-visual-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.skills-visual-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #f2c66d;
+  letter-spacing: 0.02em;
+}
+
+.skills-visual-note {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+}
+
 .skills-index {
   list-style: none;
   margin: 0;
@@ -683,10 +784,6 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.project-card:hover {
-  transform: translateY(-2px);
 }
 
 .project-top {
@@ -774,10 +871,6 @@ button:disabled {
   gap: 16px;
   color: var(--ink-primary);
   text-decoration: none;
-}
-
-.contact-row:hover {
-  transform: translateY(-2px);
 }
 
 .contact-email-row {
@@ -961,15 +1054,9 @@ button:disabled {
   transition: width 260ms linear;
 }
 
-.has-reveal .reveal {
+html.has-motion [data-motion-card]:not([data-entered="true"]) {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
-}
-
-.has-reveal .reveal.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 26px, 0) scale(0.98);
 }
 
 .not-found-page {
@@ -1033,6 +1120,32 @@ button:disabled {
     align-items: stretch;
   }
 
+  .skills-layout {
+    grid-template-columns: 0.62fr 1.38fr;
+    align-items: stretch;
+  }
+
+  .skills-visual {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 24px;
+    gap: 16px;
+  }
+
+  .lottie-stage {
+    width: 160px;
+    height: 160px;
+  }
+
+  .skills-visual-copy {
+    align-items: center;
+  }
+
+  .skills-visual-note {
+    max-width: 26ch;
+  }
+
   .skill-row {
     grid-template-columns: 0.95fr 1.25fr;
     align-items: baseline;
@@ -1049,11 +1162,10 @@ button:disabled {
     scroll-behavior: auto;
   }
 
-  .has-reveal .reveal,
-  .has-reveal .reveal.is-visible {
+  html.has-motion [data-motion-card],
+  html.has-motion [data-motion-card]:not([data-entered="true"]) {
     opacity: 1;
     transform: none;
-    transition: none;
   }
 
   .typewriter-cursor {

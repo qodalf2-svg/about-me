@@ -121,18 +121,20 @@
 
     <section class="section" id="tentang" aria-labelledby="tentang-heading">
       <div class="container">
-        <header class="section-head reveal">
-          <h2 id="tentang-heading" class="section-title">Tentang</h2>
+        <header class="section-head">
+          <h2 id="tentang-heading" class="section-title" data-word-reveal aria-label="Sedikit tentang Fauzan">
+            Sedikit tentang <span class="rn-highlight" data-rn-type="underline" translate="no">Fauzan</span>
+          </h2>
         </header>
 
-        <div class="about-grid">
-          <article class="glass-panel spotlight-card about-bio reveal">
+        <div class="about-grid" data-motion-group>
+          <article class="glass-panel spotlight-card about-bio" data-motion-card>
             <p class="bio-prose">
               gw anak yang bisa dibilang fomo. liat hal baru dikit aja langsung penasaran, dan langsung pengen nyobain. niatnya gabut doang, eh malah keterusan sampe lupa waktu. tapi ya gitu, sekalinya bosen langsung gw tinggalin. ntar juga nemu hal baru lagi yang bikin penasaran, terus siklusnya keulang deh..
             </p>
           </article>
 
-          <dl class="glass-panel spotlight-card facts-ledger reveal">
+          <dl class="glass-panel spotlight-card facts-ledger" data-motion-card>
             <div class="ledger-row">
               <dt>Panggilan</dt>
               <dd translate="no">Fauzan</dd>
@@ -156,35 +158,56 @@
 
     <section class="section" id="keahlian" aria-labelledby="keahlian-heading">
       <div class="container">
-        <header class="section-head reveal">
-          <h2 id="keahlian-heading" class="section-title">Keahlian</h2>
+        <header class="section-head">
+          <h2 id="keahlian-heading" class="section-title" data-word-reveal aria-label="Keahlian yang biasa dikulik">
+            Keahlian yang biasa <span class="rn-highlight" data-rn-type="highlight">dikulik</span>
+          </h2>
         </header>
 
-        <ul class="glass-panel spotlight-card skills-index reveal">
-          <li class="skill-row">
-            <h3 class="skill-title" translate="no">Vibe Coding</h3>
-            <p class="skill-desc">Mengoprek dan membangun ide aplikasi atau skrip secara cepat lewat iterasi langsung bersama alat bantu pemrograman.</p>
-          </li>
-          <li class="skill-row">
-            <h3 class="skill-title" translate="no">Prompting</h3>
-            <p class="skill-desc">Menyusun instruksi yang terarah agar keluaran model AI akurat dan siap langsung dipakai.</p>
-          </li>
-          <li class="skill-row">
-            <h3 class="skill-title">Pengetahuan Dasar Teknik Kendaraan Ringan</h3>
-            <p class="skill-desc">Memahami dasar komponen, perawatan, dan sistem kerja kendaraan ringan di bidang otomotif.</p>
-          </li>
-        </ul>
+        <div class="skills-layout" data-motion-group>
+          <aside class="glass-panel spotlight-card skills-visual" data-motion-card>
+            <div
+              class="lottie-stage"
+              id="skills-lottie"
+              role="img"
+              aria-label="Animasi orbit eksplorasi keahlian yang berputar pelan"
+            ></div>
+            <div class="skills-visual-copy">
+              <span class="skills-visual-label">Siklus eksplorasi</span>
+              <p class="skills-visual-note">
+                Berawal dari rasa penasaran, lalu diulik pelan-pelan sampai paham cara kerjanya.
+              </p>
+            </div>
+          </aside>
+
+          <ul class="glass-panel spotlight-card skills-index" data-motion-card>
+            <li class="skill-row">
+              <h3 class="skill-title" translate="no">Vibe Coding</h3>
+              <p class="skill-desc">Mengoprek dan membangun ide aplikasi atau skrip secara cepat lewat iterasi langsung bersama alat bantu pemrograman.</p>
+            </li>
+            <li class="skill-row">
+              <h3 class="skill-title" translate="no">Prompting</h3>
+              <p class="skill-desc">Menyusun instruksi yang terarah agar keluaran model AI akurat dan siap langsung dipakai.</p>
+            </li>
+            <li class="skill-row">
+              <h3 class="skill-title">Pengetahuan Dasar Teknik Kendaraan Ringan</h3>
+              <p class="skill-desc">Memahami dasar komponen, perawatan, dan sistem kerja kendaraan ringan di bidang otomotif.</p>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
     <section class="section" id="proyek" aria-labelledby="proyek-heading">
       <div class="container">
-        <header class="section-head reveal">
-          <h2 id="proyek-heading" class="section-title">Proyek</h2>
+        <header class="section-head">
+          <h2 id="proyek-heading" class="section-title" data-word-reveal aria-label="Proyek yang sedang dibangun">
+            Proyek yang sedang <span class="rn-highlight" data-rn-type="underline">dibangun</span>
+          </h2>
         </header>
 
-        <div class="projects-grid">
-          <article class="glass-panel spotlight-card project-card project-featured reveal">
+        <div class="projects-grid" data-motion-group>
+          <article class="glass-panel spotlight-card project-card project-featured" data-motion-card data-motion-interactive>
             <div class="project-top">
               <h3 class="project-title" translate="no">Velamare</h3>
               <span class="status-tag" aria-label="Status proyek: In Progress">
@@ -211,7 +234,7 @@
             </div>
           </article>
 
-          <article class="glass-panel spotlight-card project-card reveal">
+          <article class="glass-panel spotlight-card project-card" data-motion-card data-motion-interactive>
             <div class="project-top">
               <h3 class="project-title" translate="no">Scrape Collection</h3>
             </div>
@@ -239,13 +262,17 @@
 
     <section class="section" id="kontak" aria-labelledby="kontak-heading">
       <div class="container">
-        <header class="section-head reveal">
-          <h2 id="kontak-heading" class="section-title">Kontak</h2>
+        <header class="section-head">
+          <h2 id="kontak-heading" class="section-title" data-word-reveal aria-label="Kontak untuk ngobrol">
+            Kontak untuk <span class="rn-highlight" data-rn-type="circle">ngobrol</span>
+          </h2>
         </header>
 
-        <div class="contact-grid">
+        <div class="contact-grid" data-motion-group>
           <a
-            class="glass-panel spotlight-card contact-row reveal"
+            class="glass-panel spotlight-card contact-row"
+            data-motion-card
+            data-motion-interactive
             href="https://github.com/qodalf2-svg"
             target="_blank"
             rel="noopener noreferrer"
@@ -263,7 +290,9 @@
           </a>
 
           <a
-            class="glass-panel spotlight-card contact-row reveal"
+            class="glass-panel spotlight-card contact-row"
+            data-motion-card
+            data-motion-interactive
             href="https://instagram.com/drzanfaja"
             target="_blank"
             rel="noopener noreferrer"
@@ -283,7 +312,9 @@
           </a>
 
           <a
-            class="glass-panel spotlight-card contact-row reveal"
+            class="glass-panel spotlight-card contact-row"
+            data-motion-card
+            data-motion-interactive
             href="https://wa.me/6285933887116"
             target="_blank"
             rel="noopener noreferrer"
@@ -300,7 +331,7 @@
             </span>
           </a>
 
-          <div class="glass-panel spotlight-card contact-row contact-email-row reveal">
+          <div class="glass-panel spotlight-card contact-row contact-email-row" data-motion-card data-motion-interactive>
             <a
               class="contact-email-link"
               href="mailto:qodalf@gmail.com"
@@ -382,6 +413,12 @@
     </div>
   </aside>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@12.23.24/dist/motion.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js" defer></script>
   <script src="./script.js" defer></script>
 </body>
 </html>

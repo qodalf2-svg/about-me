@@ -136,29 +136,75 @@
     applySkyPhase(phase);
   }
 
+  // Smooth scroll (Lenis) synced with GSAP ScrollTrigger.
+  let lenis = null;
+  const scrollSubscribers = new Set();
+  const notifyScrollSubscribers = (scrollY) => {
+    for (const fn of scrollSubscribers) fn(scrollY);
+  };
+
+  if (window.gsap && window.ScrollTrigger) {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+  }
+
+  if (window.Lenis && !reducedMotionQuery.matches) {
+    lenis = new window.Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.35,
+      autoRaf: false
+    });
+
+    lenis.on("scroll", (instance) => {
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+      notifyScrollSubscribers(instance.scroll);
+    });
+
+    if (window.gsap) {
+      window.gsap.ticker.add((time) => {
+        if (lenis) lenis.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const lenisRaf = (ts) => {
+        if (!lenis) return;
+        lenis.raf(ts);
+        window.requestAnimationFrame(lenisRaf);
+      };
+      window.requestAnimationFrame(lenisRaf);
+    }
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!lenis) notifyScrollSubscribers(window.scrollY);
+  }, { passive: true });
+
   // Frosted header surface appears only once the user scrolls into content.
   const siteHeader = document.getElementById("atas");
   if (siteHeader) {
     let headerScrolled = false;
-    const syncHeaderState = () => {
-      const next = window.scrollY > 18;
+    const syncHeaderState = (scrollY) => {
+      const next = scrollY > 18;
       if (next === headerScrolled) return;
       headerScrolled = next;
       siteHeader.classList.toggle("is-scrolled", next);
     };
-    window.addEventListener("scroll", syncHeaderState, { passive: true });
-    syncHeaderState();
+    scrollSubscribers.add(syncHeaderState);
+    syncHeaderState(window.scrollY);
   }
 
   // Mobile navigation drawer with Escape handling and focus restoration.
   const menuToggle = document.getElementById("menu-toggle");
   const mobileNav = document.getElementById("mobile-nav");
+  let closeMobileNav = () => {};
   if (menuToggle && mobileNav) {
     const setMenuOpen = (open) => {
       mobileNav.hidden = !open;
       menuToggle.setAttribute("aria-expanded", String(open));
       menuToggle.setAttribute("aria-label", open ? "Tutup menu navigasi" : "Buka menu navigasi");
     };
+    closeMobileNav = () => setMenuOpen(false);
 
     menuToggle.addEventListener("click", () => {
       setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
@@ -175,6 +221,24 @@
       }
     });
   }
+
+  // Route in-page anchor links through Lenis for consistent smooth scroll.
+  document.addEventListener("click", (event) => {
+    if (!lenis) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    const hash = link.getAttribute("href");
+    if (!hash || hash === "#") return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+    event.preventDefault();
+    closeMobileNav();
+    if (hash === "#atas") {
+      lenis.scrollTo(0, { duration: 1.05 });
+    } else {
+      lenis.scrollTo(target, { offset: -72, duration: 1.15 });
+    }
+  });
 
   // Typewriter role cycle.
   const typewriterEl = document.getElementById("typewriter-text");
@@ -237,31 +301,279 @@
     });
   }
 
-  // Scroll reveal via IntersectionObserver (no per-frame layout reads during scroll).
-  const revealNodes = Array.from(document.querySelectorAll(".reveal"));
-  if (revealNodes.length > 0) {
-    if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) {
-      for (const el of revealNodes) el.classList.add("is-visible");
-    } else {
-      document.documentElement.classList.add("has-reveal");
-      const vh = window.innerHeight || 800;
-      for (const el of revealNodes) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom > -24 && r.top < vh + 24) {
-          el.classList.add("is-visible");
-        }
+  // Word-by-word section heading reveal (GSAP + ScrollTrigger) + Rough Notation highlights.
+  const wordRevealTitles = Array.from(document.querySelectorAll("[data-word-reveal]"));
+  const roughAnnotations = new Map();
+
+  const buildRoughConfig = (el, animate) => {
+    const type = el.dataset.rnType || "underline";
+    if (type === "highlight") {
+      return {
+        type: "highlight",
+        color: "rgba(234, 179, 8, 0.28)",
+        iterations: 2,
+        padding: [2, 6],
+        animate,
+        animationDuration: 760
+      };
+    }
+    if (type === "circle") {
+      return {
+        type: "circle",
+        color: "#f2c66d",
+        strokeWidth: 1.75,
+        iterations: 2,
+        padding: [5, 12],
+        animate,
+        animationDuration: 820
+      };
+    }
+    return {
+      type: "underline",
+      color: "#f2c66d",
+      strokeWidth: 2.2,
+      iterations: 2,
+      padding: 2,
+      animate,
+      animationDuration: 740
+    };
+  };
+
+  const showRoughForTitle = (titleEl, animate) => {
+    if (!window.RoughNotation) return;
+    const targets = Array.from(titleEl.querySelectorAll(".rn-highlight"));
+    for (const target of targets) {
+      if (roughAnnotations.has(target)) continue;
+      const annotation = window.RoughNotation.annotate(target, buildRoughConfig(target, animate));
+      roughAnnotations.set(target, annotation);
+      annotation.show();
+    }
+  };
+
+  const splitTitleWords = (titleEl) => {
+    const wordInners = [];
+    const fragment = document.createDocumentFragment();
+
+    const makeWordSpan = (text, rnSource) => {
+      const mask = document.createElement("span");
+      mask.className = "word-mask";
+      const inner = document.createElement("span");
+      inner.className = "word-inner";
+
+      if (rnSource) {
+        const clone = document.createElement("span");
+        clone.className = rnSource.className;
+        if (rnSource.dataset.rnType) clone.dataset.rnType = rnSource.dataset.rnType;
+        if (rnSource.hasAttribute("translate")) clone.setAttribute("translate", rnSource.getAttribute("translate"));
+        clone.textContent = text;
+        inner.appendChild(clone);
+      } else {
+        inner.textContent = text;
       }
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            entry.target.classList.toggle("is-visible", entry.isIntersecting);
+      mask.appendChild(inner);
+      wordInners.push(inner);
+      return mask;
+    };
+
+    const appendSegmentedText = (rawText, rnSource) => {
+      const parts = rawText.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          fragment.appendChild(document.createTextNode(" "));
+        } else {
+          fragment.appendChild(makeWordSpan(part, rnSource));
+        }
+      }
+    };
+
+    for (const node of Array.from(titleEl.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        appendSegmentedText(node.textContent || "", null);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node;
+        appendSegmentedText(el.textContent || "", el.classList.contains("rn-highlight") ? el : null);
+      }
+    }
+
+    titleEl.textContent = "";
+    titleEl.appendChild(fragment);
+    return wordInners;
+  };
+
+  const setupHeadingAnimations = () => {
+    if (wordRevealTitles.length === 0) return;
+
+    if (reducedMotionQuery.matches || !window.gsap || !window.ScrollTrigger) {
+      for (const titleEl of wordRevealTitles) {
+        showRoughForTitle(titleEl, false);
+      }
+      return;
+    }
+
+    for (const titleEl of wordRevealTitles) {
+      const words = splitTitleWords(titleEl);
+      if (words.length === 0) continue;
+      const headEl = titleEl.closest(".section-head") || titleEl;
+
+      window.gsap.fromTo(
+        words,
+        { yPercent: 108, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.72,
+          stagger: 0.095,
+          ease: "power3.out",
+          clearProps: "willChange",
+          scrollTrigger: {
+            trigger: headEl,
+            start: "top 88%",
+            once: true
+          },
+          onComplete: () => {
+            titleEl.classList.add("is-revealed");
+            showRoughForTitle(titleEl, true);
+          }
+        }
+      );
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      });
+    }
+    window.addEventListener("load", () => {
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }, { once: true });
+  };
+
+  setupHeadingAnimations();
+
+  // Motion: card entrance on scroll + spring hover & tactile press.
+  const motionGroups = Array.from(document.querySelectorAll("[data-motion-group]"));
+  const motionCards = Array.from(document.querySelectorAll("[data-motion-card]"));
+
+  if (window.Motion && !reducedMotionQuery.matches && motionCards.length > 0) {
+    document.documentElement.classList.add("has-motion");
+
+    for (const group of motionGroups) {
+      const cards = Array.from(group.querySelectorAll("[data-motion-card]"));
+      if (cards.length === 0) continue;
+
+      window.Motion.inView(
+        group,
+        () => {
+          for (const card of cards) card.dataset.entered = "true";
+          window.Motion.animate(
+            cards,
+            { opacity: [0, 1], y: [26, 0], scale: [0.98, 1] },
+            {
+              duration: 0.68,
+              delay: window.Motion.stagger(0.095),
+              ease: [0.22, 1, 0.36, 1]
+            }
+          );
+
+          const skillRows = Array.from(group.querySelectorAll(".skill-row"));
+          if (skillRows.length > 0) {
+            window.Motion.animate(
+              skillRows,
+              { opacity: [0, 1], x: [-12, 0] },
+              {
+                duration: 0.55,
+                delay: window.Motion.stagger(0.08, { startDelay: 0.14 }),
+                ease: [0.22, 1, 0.36, 1]
+              }
+            );
           }
         },
-        { threshold: 0.01, rootMargin: "24px 0px 24px 0px" }
+        { amount: 0.08 }
       );
-      for (const el of revealNodes) observer.observe(el);
     }
+
+    // Use Motion.hover on pointer devices (Motion.hover ignores touch events internally).
+    if (typeof window.Motion.hover === "function") {
+      for (const card of motionCards) {
+        window.Motion.hover(card, (element) => {
+          window.Motion.animate(
+            element,
+            { y: -5, scale: 1.012 },
+            { type: "spring", stiffness: 360, damping: 24 }
+          );
+          return () => {
+            window.Motion.animate(
+              element,
+              { y: 0, scale: 1 },
+              { type: "spring", stiffness: 300, damping: 26 }
+            );
+          };
+        });
+
+        if (card.hasAttribute("data-motion-interactive") && typeof window.Motion.press === "function") {
+          window.Motion.press(card, (element) => {
+            window.Motion.animate(element, { scale: 0.99 }, { duration: 0.1 });
+            return () => {
+              window.Motion.animate(
+                element,
+                { scale: 1 },
+                { type: "spring", stiffness: 400, damping: 24 }
+              );
+            };
+          });
+        }
+      }
+    }
+  } else {
+    for (const card of motionCards) card.dataset.entered = "true";
+  }
+
+  // Lottie animation in the features/skills section (#keahlian), looping slowly.
+  const lottieContainer = document.getElementById("skills-lottie");
+  if (lottieContainer && window.lottie) {
+    const skillsAnim = window.lottie.loadAnimation({
+      container: lottieContainer,
+      renderer: "svg",
+      loop: true,
+      autoplay: !reducedMotionQuery.matches,
+      path: "./assets/lottie/explore-orbit.json"
+    });
+    skillsAnim.setSpeed(0.45);
+
+    let lottieInViewport = true;
+    const syncLottiePlayback = () => {
+      if (reducedMotionQuery.matches) {
+        skillsAnim.goToAndStop(90, true);
+        return;
+      }
+      if (document.hidden || !lottieInViewport) {
+        skillsAnim.pause();
+      } else {
+        skillsAnim.play();
+      }
+    };
+
+    skillsAnim.addEventListener("DOMLoaded", () => {
+      if (reducedMotionQuery.matches) {
+        skillsAnim.goToAndStop(90, true);
+      }
+    });
+
+    if ("IntersectionObserver" in window) {
+      const lottieObserver = new IntersectionObserver(
+        (entries) => {
+          lottieInViewport = entries.some((entry) => entry.isIntersecting);
+          syncLottiePlayback();
+        },
+        { threshold: 0.05 }
+      );
+      lottieObserver.observe(lottieContainer);
+    }
+
+    document.addEventListener("visibilitychange", syncLottiePlayback);
+    reducedMotionQuery.addEventListener("change", syncLottiePlayback);
   }
 
   // Mouse spotlight tracking on desktop pointers.
@@ -390,7 +702,7 @@
     };
 
     const detachScrollTriggers = () => {
-      window.removeEventListener("scroll", onFirstScroll);
+      scrollSubscribers.delete(onFirstScroll);
       window.removeEventListener("wheel", onScrollGesture);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onScrollGesture);
@@ -420,8 +732,8 @@
       triggerFromScroll();
     };
 
-    const onFirstScroll = () => {
-      if (window.scrollY > 12) triggerFromScroll();
+    const onFirstScroll = (scrollY) => {
+      if (scrollY > 12) triggerFromScroll();
     };
 
     const onScrollKey = (event) => {
@@ -430,7 +742,7 @@
       }
     };
 
-    window.addEventListener("scroll", onFirstScroll, { passive: true });
+    scrollSubscribers.add(onFirstScroll);
     window.addEventListener("wheel", onScrollGesture, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onScrollGesture, { passive: true });
@@ -863,12 +1175,12 @@
       cachedScrollRange = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     };
 
-    window.addEventListener("scroll", () => {
+    scrollSubscribers.add((scrollY) => {
       lastScrollTs = performance.now();
       if (reducedMotionQuery.matches) return;
-      const progress = Math.min(1, Math.max(0, window.scrollY / cachedScrollRange));
+      const progress = Math.min(1, Math.max(0, scrollY / cachedScrollRange));
       scrollBias = -progress * 0.42;
-    }, { passive: true });
+    });
 
     window.addEventListener("load", refreshScrollRange, { passive: true });
     window.addEventListener("resize", () => {
