@@ -139,8 +139,12 @@
   // Frosted header surface appears only once the user scrolls into content.
   const siteHeader = document.getElementById("atas");
   if (siteHeader) {
+    let headerScrolled = false;
     const syncHeaderState = () => {
-      siteHeader.classList.toggle("is-scrolled", window.scrollY > 28);
+      const next = window.scrollY > 18;
+      if (next === headerScrolled) return;
+      headerScrolled = next;
+      siteHeader.classList.toggle("is-scrolled", next);
     };
     window.addEventListener("scroll", syncHeaderState, { passive: true });
     syncHeaderState();
@@ -174,7 +178,7 @@
 
   // Typewriter role cycle.
   const typewriterEl = document.getElementById("typewriter-text");
-  const roles = ["fomo", "penasaran", "nyoba", "bosen", "repeat"];
+  const roles = ["fomo", "penasaran", "nyoba", "bosen"];
   if (typewriterEl) {
     let roleIdx = 0;
     let charIdx = roles[0].length;
@@ -233,21 +237,20 @@
     });
   }
 
-  // Bidirectional scroll reveal on scroll up and down.
+  // Scroll reveal via IntersectionObserver (no per-frame layout reads during scroll).
   const revealNodes = Array.from(document.querySelectorAll(".reveal"));
   if (revealNodes.length > 0) {
     if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) {
       for (const el of revealNodes) el.classList.add("is-visible");
     } else {
       document.documentElement.classList.add("has-reveal");
-      const syncVisibleInViewport = () => {
-        const vh = window.innerHeight || 800;
-        for (const el of revealNodes) {
-          const r = el.getBoundingClientRect();
-          const inView = r.bottom > -24 && r.top < vh + 24;
-          el.classList.toggle("is-visible", inView);
+      const vh = window.innerHeight || 800;
+      for (const el of revealNodes) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > -24 && r.top < vh + 24) {
+          el.classList.add("is-visible");
         }
-      };
+      }
 
       const observer = new IntersectionObserver(
         (entries) => {
@@ -258,16 +261,6 @@
         { threshold: 0.01, rootMargin: "24px 0px 24px 0px" }
       );
       for (const el of revealNodes) observer.observe(el);
-
-      let revealRaf = null;
-      window.addEventListener("scroll", () => {
-        if (revealRaf) return;
-        revealRaf = window.requestAnimationFrame(() => {
-          revealRaf = null;
-          syncVisibleInViewport();
-        });
-      }, { passive: true });
-      syncVisibleInViewport();
     }
   }
 
@@ -571,7 +564,7 @@
         float v = 0.0;
         float a = 0.54;
         mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
           v += a * noise3(p);
           p.xz = rot * p.xz;
           p = p * 2.08 + vec3(11.3, 4.7, 7.1);
@@ -585,12 +578,21 @@
         q.xz += vec2(t * 0.055, t * 0.02);
         float base = fbm(q);
         float puff = 1.0 - abs(noise3(q * 2.6 - vec3(0.0, t * 0.025, 0.0)) * 2.0 - 1.0);
-        float fine = noise3(q * 5.2 + vec3(t * 0.04, 0.0, 0.0));
         float h = clamp((p.y - 1.45) / 2.4, 0.0, 1.0);
         float profile = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.44, h);
-        float shape = base * 0.66 + puff * 0.24 + fine * 0.1;
-        float threshold = 0.59 - u_cloudDensity * 0.25;
+        float shape = base * 0.72 + puff * 0.28;
+        float threshold = 0.58 - u_cloudDensity * 0.25;
         return clamp((shape - threshold) * 4.4 * profile, 0.0, 1.0);
+      }
+
+      float cloudShadowMap(vec3 p, float t) {
+        vec3 q = p * vec3(0.36, 0.56, 0.36);
+        q.xz += vec2(t * 0.055, t * 0.02);
+        float v = 0.58 * noise3(q) + 0.28 * noise3(q * 2.08 + vec3(11.3, 4.7, 7.1));
+        float h = clamp((p.y - 1.45) / 2.4, 0.0, 1.0);
+        float profile = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.44, h);
+        float threshold = 0.48 - u_cloudDensity * 0.22;
+        return clamp((v - threshold) * 4.2 * profile, 0.0, 1.0);
       }
 
       float stars(vec3 rd, float t) {
@@ -653,7 +655,7 @@
           float tMin = 1.45 / max(rd.y, 0.08);
           float tMax = 3.85 / max(rd.y, 0.08);
           tMax = min(tMax, tMin + 13.5);
-          float stepLen = (tMax - tMin) / 22.0;
+          float stepLen = (tMax - tMin) / 16.0;
           float dither = hash21(gl_FragCoord.xy + fract(u_time) * 31.0);
           float t = tMin + stepLen * dither;
 
@@ -661,12 +663,12 @@
           float transmittance = 1.0;
           float phase = 0.3 + 0.7 * pow(sunCos, 5.0);
 
-          for (int i = 0; i < 22; i++) {
+          for (int i = 0; i < 16; i++) {
             vec3 pos = rd * t;
             float dens = cloudMap(pos, u_time);
             if (dens > 0.01) {
-              float l1 = cloudMap(pos + sunDir * 0.45, u_time);
-              float l2 = cloudMap(pos + sunDir * 1.05, u_time);
+              float l1 = cloudShadowMap(pos + sunDir * 0.48, u_time);
+              float l2 = cloudShadowMap(pos + sunDir * 1.1, u_time);
               float atten = exp(-(l1 * 1.85 + l2 * 1.05));
               float heightTint = clamp((pos.y - 1.45) / 2.4, 0.0, 1.0);
 
@@ -768,19 +770,21 @@
 
     let simTime = 24.0;
     let lastRenderTs = 0;
+    let lastScrollTs = 0;
     let rafId = null;
-    let userPaused = false;
     let contextLost = false;
-    const MAX_FPS_MS = 1000 / 30;
+    const IDLE_FPS_MS = 1000 / 30;
+    const SCROLL_FPS_MS = 1000 / 15;
 
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // Low internal resolution keeps volumetric raymarching smooth under 30 fps.
-      const maxEdge = Math.min(w, h) < 600 ? 540 : 840;
-      const scale = Math.min(0.7, maxEdge / Math.max(w, h, 1));
-      canvas.width = Math.max(240, Math.round(w * scale));
-      canvas.height = Math.max(240, Math.round(h * scale));
+      const isCompact = Math.min(w, h) < 600;
+      const maxEdge = isCompact ? 360 : 680;
+      const maxScale = isCompact ? 0.5 : 0.65;
+      const scale = Math.min(maxScale, maxEdge / Math.max(w, h, 1));
+      canvas.width = Math.max(180, Math.round(w * scale));
+      canvas.height = Math.max(180, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
@@ -823,12 +827,13 @@
       canvas.classList.add("is-ready");
     };
 
-    const shouldAnimate = () => !document.hidden && !userPaused && !reducedMotionQuery.matches && !contextLost;
+    const shouldAnimate = () => !document.hidden && !reducedMotionQuery.matches && !contextLost;
 
     const loop = (ts) => {
       rafId = null;
       if (!shouldAnimate()) return;
-      if (ts - lastRenderTs >= MAX_FPS_MS) {
+      const frameBudget = (ts - lastScrollTs) < 160 ? SCROLL_FPS_MS : IDLE_FPS_MS;
+      if (ts - lastRenderTs >= frameBudget) {
         const dt = Math.min(0.1, (ts - (lastRenderTs || ts)) / 1000);
         lastRenderTs = ts;
         simTime += dt;
@@ -853,22 +858,22 @@
       pointerY = -(event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
     }, { passive: true });
 
-    window.addEventListener("touchmove", (event) => {
-      if (reducedMotionQuery.matches || !event.touches[0]) return;
-      const touch = event.touches[0];
-      pointerX = (touch.clientX / Math.max(window.innerWidth, 1) - 0.5) * 1.4;
-      pointerY = -(touch.clientY / Math.max(window.innerHeight, 1) - 0.5) * 1.2;
-    }, { passive: true });
+    let cachedScrollRange = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const refreshScrollRange = () => {
+      cachedScrollRange = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    };
 
     window.addEventListener("scroll", () => {
+      lastScrollTs = performance.now();
       if (reducedMotionQuery.matches) return;
-      const docHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      const progress = Math.min(1, Math.max(0, window.scrollY / docHeight));
+      const progress = Math.min(1, Math.max(0, window.scrollY / cachedScrollRange));
       scrollBias = -progress * 0.42;
     }, { passive: true });
 
+    window.addEventListener("load", refreshScrollRange, { passive: true });
     window.addEventListener("resize", () => {
       resize();
+      refreshScrollRange();
       drawFrame(1.0);
     }, { passive: true });
 
@@ -905,35 +910,12 @@
       setTargetPhase(phase) {
         target = (SKY_META[phase] || SKY_META.malam).params;
         if (!shouldAnimate()) drawFrame(1.0);
-      },
-      setPaused(paused) {
-        userPaused = paused;
-        ensureLoop();
-      },
-      isPaused() {
-        return userPaused;
       }
     };
   }
 
   const skyCanvas = document.getElementById("sky-canvas");
   const skyRenderer = skyCanvas ? createSkyRenderer(skyCanvas) : null;
-
-  const skyPauseBtn = document.getElementById("sky-pause-btn");
-  const skyPauseLabel = document.getElementById("sky-pause-label");
-  if (skyPauseBtn && skyPauseLabel) {
-    if (!skyRenderer || reducedMotionQuery.matches) {
-      skyPauseBtn.setAttribute("aria-pressed", "true");
-      skyPauseLabel.textContent = "Langit statis";
-    }
-    skyPauseBtn.addEventListener("click", () => {
-      if (!skyRenderer) return;
-      const nextPaused = !skyRenderer.isPaused();
-      skyRenderer.setPaused(nextPaused);
-      skyPauseBtn.setAttribute("aria-pressed", String(nextPaused));
-      skyPauseLabel.textContent = nextPaused ? "Gerakkan langit" : "Jeda langit";
-    });
-  }
 
   updateClock();
   window.setInterval(updateClock, 1000);
