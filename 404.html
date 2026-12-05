@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html lang="id" data-sky="malam">
+<html lang="id" data-sky="malam" data-world="gunung">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Halaman tidak ditemukan | Qodri Alfauja</title>
+  <meta name="theme-color" content="#14120f" id="meta-theme-color">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v=21">
   <script>
     (function () {
       try {
-        var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false });
-        var h = parseInt(fmt.format(new Date()), 10);
-        var sky = (h >= 4 && h < 11) ? "pagi" : (h >= 11 && h < 15) ? "siang" : (h >= 15 && h < 18) ? "sore" : "malam";
-        document.documentElement.setAttribute("data-sky", sky);
+        var w = window.localStorage.getItem("qodri_world_theme");
+        var c = { gunung: "#14120f", laut: "#0b1419", perkotaan: "#0e1019" };
+        if (c[w]) {
+          document.documentElement.setAttribute("data-world", w);
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", c[w]);
+        }
       } catch (e) {}
     })();
   </script>
 </head>
 <body>
-  <div class="sky-backdrop" aria-hidden="true">
-    <div class="sky-fallback"></div>
-    <div class="sky-atmosphere-veil"></div>
-  </div>
   <main class="not-found-page">
     <div class="container">
-      <section class="glass-panel not-found-card">
+      <section class="surface-panel not-found-card">
         <div class="hero-monogram" role="img" aria-label="Inisial Q">Q</div>
         <h1 class="section-title">Halaman tidak ditemukan</h1>
         <p class="bio-prose">Alamat yang dibuka tidak tersedia di qodrialfauja.my.id. Kembali ke beranda untuk melihat profil Qodri Alfauja.</p>

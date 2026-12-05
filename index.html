@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" data-sky="malam">
+<html lang="id" data-sky="malam" data-world="gunung">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Qodri Alfauja (Fauzan) | Klaten</title>
   <meta name="description" content="Halaman personal Qodri Alfauja (Fauzan), pelajar dari Klaten.">
-  <meta name="theme-color" content="#08111f" id="meta-theme-color">
+  <meta name="theme-color" content="#14120f" id="meta-theme-color">
   <meta property="og:title" content="Qodri Alfauja (Fauzan)">
   <meta property="og:description" content="Pelajar dari Klaten. fomo, penasaran, nyoba, bosen.">
   <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=21">
   <script>
     (function () {
       try {
@@ -23,6 +23,13 @@
         var h = parseInt(fmt.format(new Date()), 10);
         var sky = (h >= 4 && h < 11) ? "pagi" : (h >= 11 && h < 15) ? "siang" : (h >= 15 && h < 18) ? "sore" : "malam";
         document.documentElement.setAttribute("data-sky", sky);
+        var savedWorld = window.localStorage.getItem("qodri_world_theme");
+        var worldColors = { gunung: "#14120f", laut: "#0b1419", perkotaan: "#0e1019" };
+        if (worldColors[savedWorld]) {
+          document.documentElement.setAttribute("data-world", savedWorld);
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) meta.setAttribute("content", worldColors[savedWorld]);
+        }
       } catch (e) {}
     })();
   </script>
@@ -30,13 +37,7 @@
 <body class="is-lanyard-locked">
   <a class="skip-link" href="#konten-utama">Lompat ke konten utama</a>
 
-  <div class="sky-backdrop" aria-hidden="true">
-    <div class="sky-fallback" id="sky-fallback"></div>
-    <canvas id="sky-canvas" class="sky-canvas"></canvas>
-    <div class="sky-atmosphere-veil"></div>
-  </div>
-
-  <!-- Interactive 3D Hanging Lanyard Gate: tap card to flip, tap strap to snip & enter -->
+  <!-- Interactive 3D hanging lanyard pass: tap card to flip, tap strap or press Escape to enter -->
   <div
     class="lanyard-gate"
     id="lanyard-gate"
@@ -48,7 +49,6 @@
 
     <div class="lanyard-stage">
       <div class="lanyard-rig" id="lanyard-rig">
-        <!-- Interactive clickable strap: snip to release card & enter website -->
         <button
           type="button"
           class="lanyard-strap-btn"
@@ -57,7 +57,7 @@
         >
           <span class="strap-segment strap-upper" aria-hidden="true">
             <span class="strap-weave"></span>
-            <span class="strap-print">QODRIALFAUJA · PASS 01 · KLATEN ·</span>
+            <span class="strap-print">QODRIALFAUJA / PASS 01 / KLATEN</span>
           </span>
 
           <span class="strap-cut-zone" aria-hidden="true">
@@ -84,11 +84,10 @@
           </span>
         </button>
 
-        <!-- Falling payload: lower strap stub + metal clasp + 3D flippable ID card -->
         <div class="lanyard-payload" id="lanyard-payload">
           <div class="strap-segment strap-lower" aria-hidden="true">
             <span class="strap-weave"></span>
-            <span class="strap-print">QODRIALFAUJA · PASS 01 ·</span>
+            <span class="strap-print">QODRIALFAUJA / PASS 01</span>
             <span class="strap-fray"></span>
           </div>
 
@@ -108,28 +107,22 @@
               aria-label="Ketuk kartu untuk membalik sisi depan dan belakang"
             >
               <span class="lanyard-card-rotor" id="lanyard-card-rotor">
-                <!-- FRONT FACE: Web-matched Developer Pass -->
                 <span class="lanyard-face lanyard-front">
-                  <span class="lcard-bg-grid" aria-hidden="true"></span>
                   <span class="lcard-slot" aria-hidden="true"></span>
 
                   <span class="lcard-top">
                     <span class="lcard-top-left">
                       <span class="lcard-mono-badge" aria-hidden="true">Q</span>
-                      <span class="lcard-loc">KLATEN · ID</span>
+                      <span class="lcard-loc">KLATEN, ID</span>
                     </span>
-                    <span class="lcard-pass-pill">
-                      <span class="lcard-pass-dot" aria-hidden="true"></span>
-                      <span>PASS // 01</span>
-                    </span>
+                    <span class="lcard-pass-tag">PASS 01</span>
                   </span>
 
                   <span class="lcard-hairline" aria-hidden="true"></span>
 
                   <span class="lcard-backdrop-title" aria-hidden="true">DEVELOPER</span>
-                  <span class="lcard-halo" aria-hidden="true"></span>
 
-                  <span class="lcard-side lcard-side-left" aria-hidden="true">FOMO · PENASARAN · NYOBA · BOSEN</span>
+                  <span class="lcard-side lcard-side-left" aria-hidden="true">FOMO / PENASARAN / NYOBA / BOSEN</span>
                   <span class="lcard-side lcard-side-right" aria-hidden="true">QODRIALFAUJA.MY.ID</span>
 
                   <span class="lcard-portrait-wrap">
@@ -150,7 +143,7 @@
                     <span class="lcard-footer-rule" aria-hidden="true"></span>
                     <span class="lcard-footer-row">
                       <span class="lcard-identity">
-                        <span class="lcard-role">PELAJAR · DEVELOPER</span>
+                        <span class="lcard-role">Pelajar, Developer</span>
                         <span class="lcard-name" id="lanyard-card-name" translate="no">Qodri Alfauja</span>
                         <span class="lcard-aka" translate="no">Fauzan</span>
                         <span class="lcard-barcode" aria-hidden="true">
@@ -187,15 +180,13 @@
                             <path fill="currentColor" d="M0 0h5v5H0zm1 1v3h3V1zm1 1h1v1H2zm4-2h1v1H6zm2 0h3v3H8zm1 1v1h1V1zM6 2h1v2H6zm3 2h2v1H9zM0 6h1v1H0zm2 0h2v1H2zm3 0h1v2H5zm2 0h2v1H7zm3 0h1v2h-1zM1 7h1v2H1zm3 1h1v1H4zm3 0h2v1H7zM0 9h3v2H0zm1 1v0h1v0zm3-1h2v2H4zm3 1h1v1H7zm2-1h2v2H9z"/>
                           </svg>
                         </span>
-                        <span class="lcard-qr-id">ID · 2026</span>
+                        <span class="lcard-qr-id">ID 2026</span>
                       </span>
                     </span>
                   </span>
                 </span>
 
-                <!-- BACK FACE: Real Scannable QR & Short Handles -->
                 <span class="lanyard-face lanyard-back">
-                  <span class="lcard-bg-grid" aria-hidden="true"></span>
                   <span class="lcard-slot" aria-hidden="true"></span>
 
                   <span class="lcard-back-inner">
@@ -204,10 +195,7 @@
                         <span class="lcard-mono-badge" aria-hidden="true">Q</span>
                         <span class="lcard-loc">DIGITAL CARD</span>
                       </span>
-                      <span class="lcard-pass-pill">
-                        <span class="lcard-pass-dot" aria-hidden="true"></span>
-                        <span>SCAN ME</span>
-                      </span>
+                      <span class="lcard-pass-tag">SCAN QR</span>
                     </span>
 
                     <span class="lcard-hairline lcard-hairline-gold" aria-hidden="true"></span>
@@ -219,7 +207,7 @@
                         <span class="lcard-qr-corner bl" aria-hidden="true"></span>
                         <span class="lcard-qr-corner br" aria-hidden="true"></span>
                         <svg viewBox="0 0 27 27" shape-rendering="crispEdges" aria-hidden="true">
-                          <path stroke="#F5F2EB" d="M1 1.5h7m1 0h3m1 0h2m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m3 0h4m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1M1 9.5h1m3 0h1m1 0h7m4 0h5m2 0h1M2 10.5h1m1 0h1m1 0h1m3 0h8m3 0h2m1 0h1M3 11.5h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h2M1 12.5h1m2 0h1m1 0h1m1 0h1m4 0h1m1 0h2m2 0h1m3 0h2M1 13.5h2m4 0h1m2 0h1m1 0h2m1 0h2m1 0h2m2 0h4M1 14.5h2m2 0h2m1 0h3m2 0h1m1 0h3m3 0h1m2 0h1M4 15.5h2m1 0h1m1 0h2m1 0h1m1 0h3m3 0h4M3 16.5h1m1 0h1m4 0h4m2 0h3m1 0h2m1 0h2M1 17.5h2m3 0h3m4 0h1m3 0h7M9 18.5h1m1 0h2m2 0h1m1 0h1m3 0h1M1 19.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h3m2 0h1m1 0h1m3 0h5M1 21.5h1m1 0h3m1 0h1m1 0h5m3 0h7M1 22.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h3m2 0h3M1 23.5h1m1 0h3m1 0h1m3 0h2m3 0h1m2 0h1m2 0h1m1 0h1M1 24.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h5M1 25.5h7m1 0h1m1 0h3m1 0h2m6 0h3"/>
+                          <path stroke="var(--ink-primary)" d="M1 1.5h7m1 0h3m1 0h2m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m3 0h4m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1M1 9.5h1m3 0h1m1 0h7m4 0h5m2 0h1M2 10.5h1m1 0h1m1 0h1m3 0h8m3 0h2m1 0h1M3 11.5h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h2M1 12.5h1m2 0h1m1 0h1m1 0h1m4 0h1m1 0h2m2 0h1m3 0h2M1 13.5h2m4 0h1m2 0h1m1 0h2m1 0h2m1 0h2m2 0h4M1 14.5h2m2 0h2m1 0h3m2 0h1m1 0h3m3 0h1m2 0h1M4 15.5h2m1 0h1m1 0h2m1 0h1m1 0h3m3 0h4M3 16.5h1m1 0h1m4 0h4m2 0h3m1 0h2m1 0h2M1 17.5h2m3 0h3m4 0h1m3 0h7M9 18.5h1m1 0h2m2 0h1m1 0h1m3 0h1M1 19.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h3m2 0h1m1 0h1m3 0h5M1 21.5h1m1 0h3m1 0h1m1 0h5m3 0h7M1 22.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h3m2 0h3M1 23.5h1m1 0h3m1 0h1m3 0h2m3 0h1m2 0h1m2 0h1m1 0h1M1 24.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h5M1 25.5h7m1 0h1m1 0h3m1 0h2m6 0h3"/>
                         </svg>
                       </span>
                       <span class="lcard-qr-domain" translate="no">qodrialfauja.my.id</span>
@@ -233,7 +221,7 @@
                             <circle cx="12" cy="12" r="4.2"></circle>
                             <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
                           </svg>
-                          <span class="lcard-handle-plat">INSTAGRAM</span>
+                          <span class="lcard-handle-plat">Instagram</span>
                         </span>
                         <span class="lcard-handle-val" translate="no">@drzanfaja</span>
                       </span>
@@ -243,7 +231,7 @@
                           <svg class="lcard-handle-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
                           </svg>
-                          <span class="lcard-handle-plat">GITHUB</span>
+                          <span class="lcard-handle-plat">GitHub</span>
                         </span>
                         <span class="lcard-handle-val" translate="no">qodalf2-svg</span>
                       </span>
@@ -254,17 +242,14 @@
                             <rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect>
                             <path d="M3.5 6.5L12 13l8.5-6.5"></path>
                           </svg>
-                          <span class="lcard-handle-plat">EMAIL</span>
+                          <span class="lcard-handle-plat">Email</span>
                         </span>
                         <span class="lcard-handle-val" translate="no">qodalf@gmail.com</span>
                       </span>
                     </span>
 
                     <span class="lcard-back-foot">
-                      <span class="lcard-back-serial">
-                        <span class="lcard-pass-dot" aria-hidden="true"></span>
-                        <span>KLATEN · ID · 2026</span>
-                      </span>
+                      <span class="lcard-back-serial">KLATEN, ID 2026</span>
                       <span class="lcard-back-cue">Ketuk untuk balik</span>
                     </span>
                   </span>
@@ -298,6 +283,114 @@
     </div>
   </div>
 
+  <!-- Step 2 after lanyard cut: pick background theme before entering main page -->
+  <div
+    class="theme-gate"
+    id="theme-gate"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="theme-gate-heading"
+    hidden
+  >
+    <div class="theme-gate-backdrop" aria-hidden="true"></div>
+    <div class="theme-gate-panel">
+      <header class="theme-gate-head">
+        <span class="theme-gate-eyebrow">PASS 01 · PILIH SUASANA LATAR</span>
+        <h2 id="theme-gate-heading" class="theme-gate-title">Mau masuk lewat latar mana?</h2>
+        <p class="theme-gate-sub">Pilih satu tema dulu sebelum masuk. Nanti tetap bisa diganti kapan saja di bagian bawah.</p>
+      </header>
+
+      <div class="theme-gate-grid" role="group" aria-label="Pilih tema latar untuk masuk">
+        <button type="button" class="theme-gate-card" data-gate-world="gunung">
+          <span class="theme-gate-media">
+            <img
+              class="theme-gate-thumb"
+              src="./assets/img/thumb-gunung.webp?v=20"
+              width="560"
+              height="315"
+              loading="eager"
+              decoding="async"
+              alt="Pratinjau tema latar Gunung"
+            >
+            <span class="theme-gate-index">01</span>
+            <span class="theme-gate-saved" aria-hidden="true">Aktif</span>
+          </span>
+          <span class="theme-gate-body">
+            <span class="theme-gate-name">Gunung</span>
+            <span class="theme-gate-desc">Lautan awan puncak hingga dasar bukit</span>
+            <span class="theme-gate-cta">
+              <span>Masuk tema Gunung</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="theme-gate-card" data-gate-world="laut">
+          <span class="theme-gate-media">
+            <img
+              class="theme-gate-thumb"
+              src="./assets/img/thumb-laut.webp?v=20"
+              width="560"
+              height="315"
+              loading="eager"
+              decoding="async"
+              alt="Pratinjau tema latar Laut"
+            >
+            <span class="theme-gate-index">02</span>
+            <span class="theme-gate-saved" aria-hidden="true">Aktif</span>
+          </span>
+          <span class="theme-gate-body">
+            <span class="theme-gate-name">Laut</span>
+            <span class="theme-gate-desc">Tebing ombak hidup hingga pesisir pantai senja</span>
+            <span class="theme-gate-cta">
+              <span>Masuk tema Laut</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="theme-gate-card" data-gate-world="perkotaan">
+          <span class="theme-gate-media">
+            <img
+              class="theme-gate-thumb"
+              src="./assets/img/thumb-perkotaan.webp?v=20"
+              width="560"
+              height="315"
+              loading="eager"
+              decoding="async"
+              alt="Pratinjau tema latar Perkotaan"
+            >
+            <span class="theme-gate-index">03</span>
+            <span class="theme-gate-saved" aria-hidden="true">Aktif</span>
+          </span>
+          <span class="theme-gate-body">
+            <span class="theme-gate-name">Perkotaan</span>
+            <span class="theme-gate-desc">Siluet gedung senja hingga jalan layang malam</span>
+            <span class="theme-gate-cta">
+              <span>Masuk tema Perkotaan</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="theme-gate-foot">
+        <button type="button" class="theme-gate-skip" id="theme-gate-skip">
+          Lanjut dengan tema tersimpan
+        </button>
+      </div>
+    </div>
+  </div>
+
   <header class="site-header" id="atas">
     <div class="scroll-progress" aria-hidden="true">
       <span class="scroll-progress-bar" id="scroll-progress-bar"></span>
@@ -314,14 +407,25 @@
         <a class="nav-link" href="#proyek">Proyek</a>
         <a class="nav-link" href="#kontak">Kontak</a>
         <button type="button" class="nav-pass-btn" id="reopen-lanyard-desktop" aria-label="Tampilkan kartu lanyard kembali">
-          <span class="nav-pass-dot" aria-hidden="true"></span>
-          <span>Pass</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="16" rx="2.5"></rect>
+            <path d="M9 2v4"></path>
+            <path d="M15 2v4"></path>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+            <line x1="8" y1="16" x2="13" y2="16"></line>
+          </svg>
+          <span>Kartu ID</span>
         </button>
       </nav>
 
       <div class="header-mobile-actions">
         <button type="button" class="nav-pass-btn nav-pass-mobile" id="reopen-lanyard-mobile" aria-label="Tampilkan kartu lanyard kembali">
-          <span class="nav-pass-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="16" rx="2.5"></rect>
+            <path d="M9 2v4"></path>
+            <path d="M15 2v4"></path>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
           <span>Pass</span>
         </button>
 
@@ -353,7 +457,28 @@
   </header>
 
   <main id="konten-utama">
+    <!-- Single unbroken continuous vertical panorama with crossfade theme layers, real-time WebGL ocean shader & drifting cloud bands -->
+    <div class="world-backdrop" aria-hidden="true">
+      <div class="world-photo-pan" id="world-photo-pan">
+        <div class="world-photo-layer world-layer-gunung"></div>
+        <div class="world-photo-layer world-layer-laut"></div>
+        <div class="world-photo-layer world-layer-perkotaan"></div>
+        <div class="cloud-band cloud-band-sea-far" data-cloud-speed="0.95" data-cloud-offset="0"></div>
+        <div class="cloud-band cloud-band-sea-near" data-cloud-speed="1.70" data-cloud-offset="-34"></div>
+        <div class="cloud-band cloud-band-slope-far" data-cloud-speed="1.20" data-cloud-offset="-18"></div>
+        <div class="cloud-band cloud-band-slope-near" data-cloud-speed="2.15" data-cloud-offset="-52"></div>
+        <div class="cloud-band cloud-band-valley" data-cloud-speed="1.55" data-cloud-offset="-12"></div>
+        <div class="cloud-band cloud-band-basecamp" data-cloud-speed="1.10" data-cloud-offset="-40"></div>
+      </div>
+      <canvas id="ocean-webgl-canvas" class="ocean-webgl-canvas"></canvas>
+      <canvas id="world-motion-canvas" class="world-motion-canvas"></canvas>
+      <div class="world-wib-grade"></div>
+      <canvas id="sky-canvas" class="sky-canvas"></canvas>
+      <div class="world-scrim"></div>
+    </div>
+
     <section class="hero" id="beranda" aria-labelledby="hero-heading">
+
       <div class="container hero-layout">
         <div class="hero-content">
           <div class="hero-dateline">
@@ -383,125 +508,77 @@
 
             <div class="hero-controls">
               <a class="hero-scroll-link" href="#tentang">
-                <span>Gulir ke bawah</span>
+                <span>Baca profil</span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <polyline points="19 12 12 19 5 12"></polyline>
                 </svg>
               </a>
+
+              <button
+                type="button"
+                class="sky-motion-btn"
+                id="sky-motion-btn"
+                aria-pressed="false"
+                aria-label="Jeda animasi langit"
+              >
+                <span id="sky-motion-label">Jeda langit</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Multi-layer Klaten & Merapi parallax scenery transitioning cleanly into #tentang -->
-      <div class="hero-scenery" aria-hidden="true">
-        <svg class="scenery-layer scenery-far" data-parallax="0.14" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 264 Q140 226 280 242 Q430 210 555 186 L678 76 Q720 38 762 76 L888 180 Q1010 162 1135 208 Q1285 190 1440 232 L1440 340 L0 340 Z"/>
-        </svg>
-
-        <svg class="scenery-layer scenery-mid" data-parallax="0.24" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 168 Q165 118 340 152 Q515 182 690 138 Q865 94 1055 142 Q1245 182 1440 128 L1440 260 L0 260 Z"/>
-          <g class="village-lights">
-            <circle cx="578" cy="180" r="2.2"/>
-            <circle cx="614" cy="188" r="1.7"/>
-            <circle cx="648" cy="176" r="2.5"/>
-            <circle cx="690" cy="168" r="1.9"/>
-            <circle cx="726" cy="182" r="2.4"/>
-            <circle cx="764" cy="174" r="1.8"/>
-            <circle cx="808" cy="186" r="2.1"/>
-            <circle cx="854" cy="178" r="1.6"/>
-          </g>
-        </svg>
-
-        <svg class="scenery-layer scenery-near" data-parallax="0.34" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
-          <path d="M0 92 Q220 42 465 82 Q720 122 985 66 Q1220 26 1440 76 L1440 200 L0 200 Z"/>
-        </svg>
-      </div>
     </section>
 
     <div class="stage-surface">
-      <section class="section section-about" id="tentang" aria-labelledby="tentang-heading">
+      <div class="stage-descent" id="stage-descent">
+        <section class="section section-about" id="tentang" aria-labelledby="tentang-heading">
         <div class="container">
           <header class="section-head">
-            <h2 id="tentang-heading" class="section-title" data-word-reveal aria-label="Sedikit tentang Fauzan">
-              Sedikit tentang <span class="rn-highlight" data-rn-type="underline" translate="no">Fauzan</span>
-            </h2>
+            <h2 id="tentang-heading" class="section-title">Sedikit tentang <span translate="no">Fauzan</span></h2>
           </header>
 
-          <div class="about-stage" data-motion-group>
-            <div class="about-copy-col">
-              <article class="glass-panel spotlight-card about-bio" data-motion-card>
-                <p class="bio-prose">
-                  gw anak yang bisa dibilang fomo. liat hal baru dikit aja langsung penasaran, dan langsung pengen nyobain. niatnya gabut doang, eh malah keterusan sampe lupa waktu. tapi ya gitu, sekalinya bosen langsung gw tinggalin. ntar juga nemu hal baru lagi yang bikin penasaran, terus siklusnya keulang deh..
-                </p>
-              </article>
+          <div class="about-stage">
+            <p class="bio-prose">
+              gw anak yang bisa dibilang fomo. liat hal baru dikit aja langsung penasaran, dan langsung pengen nyobain. niatnya gabut doang, eh malah keterusan sampe lupa waktu. tapi ya gitu, sekalinya bosen langsung gw tinggalin. ntar juga nemu hal baru lagi yang bikin penasaran, terus siklusnya keulang deh..
+            </p>
 
-              <dl class="glass-panel spotlight-card facts-ledger" data-motion-card>
-                <div class="ledger-row">
-                  <dt>Panggilan</dt>
-                  <dd translate="no">Fauzan</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>Domisili</dt>
-                  <dd>Klaten</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>Status</dt>
-                  <dd>Pelajar</dd>
-                </div>
-                <div class="ledger-row ledger-row-wide">
-                  <dt>Hobi</dt>
-                  <dd>Mengulik dan mempelajari hal hal yang gw belum tau</dd>
-                </div>
-              </dl>
-            </div>
-
-            <figure class="about-visual-frame glass-panel spotlight-card" data-motion-card data-parallax-card>
-              <div class="about-art-wrap">
-                <img
-                  class="about-art-img"
-                  src="./assets/img/about-klaten.webp"
-                  width="960"
-                  height="720"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Ilustrasi meja belajar malam menghadap jendela dengan siluet Gunung Merapi di Klaten"
-                >
+            <dl class="facts-ledger">
+              <div class="ledger-row">
+                <dt>Panggilan</dt>
+                <dd translate="no">Fauzan</dd>
               </div>
-              <figcaption class="about-art-caption">
-                <span class="caption-mono">Klaten, Jawa Tengah</span>
-                <span class="caption-note">Meja malam tempat eksperimen baru dimulai.</span>
-              </figcaption>
-            </figure>
+              <div class="ledger-row">
+                <dt>Domisili</dt>
+                <dd>Klaten</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Status</dt>
+                <dd>Pelajar</dd>
+              </div>
+              <div class="ledger-row ledger-row-wide">
+                <dt>Hobi</dt>
+                <dd>Mengulik dan mempelajari hal hal yang gw belum tau</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      <section class="section section-skills" id="keahlian" aria-labelledby="keahlian-heading">
+      <section class="section section-band section-skills" id="keahlian" aria-labelledby="keahlian-heading">
         <div class="container">
-          <header class="section-head section-head-with-lottie">
-            <h2 id="keahlian-heading" class="section-title" data-word-reveal aria-label="Keahlian yang biasa dikulik">
-              Keahlian yang biasa <span class="rn-highlight" data-rn-type="highlight">dikulik</span>
-            </h2>
-            <div class="section-lottie-badge">
-              <div
-                class="lottie-stage"
-                id="skills-lottie"
-                role="img"
-                aria-label="Animasi orbit eksplorasi keahlian yang berputar pelan"
-              ></div>
-              <span class="lottie-caption">Siklus eksplorasi</span>
-            </div>
+          <header class="section-head">
+            <h2 id="keahlian-heading" class="section-title">Keahlian yang biasa dikulik</h2>
           </header>
 
-          <div class="deck-shell" id="skills-deck" data-motion-group>
-            <div class="deck-meta-bar" data-motion-card>
+          <div class="deck-shell" id="skills-deck">
+            <div class="deck-meta-bar">
               <span class="deck-counter" id="deck-counter" aria-live="polite">01 / 03</span>
               <span class="deck-hint" id="deck-hint">Ketuk kartu tengah untuk membalik</span>
             </div>
 
-            <div class="deck-viewport" id="deck-viewport" data-motion-card tabindex="0" aria-label="Karusel kartu 3D keahlian. Gunakan panah kiri dan kanan untuk berpindah kartu.">
+            <div class="deck-viewport" id="deck-viewport" tabindex="0" aria-label="Karusel kartu 3D keahlian. Gunakan panah kiri dan kanan untuk berpindah kartu.">
               <article class="deck-slot" data-deck-slot="0" data-pos="center">
                 <button
                   type="button"
@@ -516,10 +593,10 @@
                         <span class="card-back-num">01</span>
                         <svg class="card-crest" viewBox="0 0 140 180" fill="none">
                           <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
+                          <polygon points="70,22 114,90 70,158 26,90" stroke="var(--accent)" stroke-opacity="0.72" stroke-width="1.2"/>
                           <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
+                          <circle cx="70" cy="90" r="18" stroke="var(--accent)" stroke-opacity="0.88" stroke-width="1.3"/>
+                          <text x="70" y="96" text-anchor="middle" fill="var(--ink-heading)" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="19">Q</text>
                         </svg>
                         <span class="card-back-cue">Ketuk untuk buka</span>
                       </span>
@@ -527,17 +604,51 @@
 
                     <span class="card-face card-front">
                       <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-vibecoding.svg"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi arsitektur editor kode dan modul interaktif untuk Vibe Coding"
-                        >
+                        <svg class="card-art-img" viewBox="0 0 720 540" fill="none" role="img" aria-label="Diagram arsitektur iterasi modul kode untuk Vibe Coding">
+                          <rect width="720" height="540" fill="var(--surface-card-inset)"/>
+                          <g stroke="var(--ink-primary)" stroke-opacity="0.18" stroke-width="1.4">
+                            <path d="M132 270 H238"/>
+                            <path d="M358 270 C406 270 406 168 456 168"/>
+                            <path d="M358 270 H456"/>
+                            <path d="M358 270 C406 270 406 372 456 372"/>
+                          </g>
+                          <path d="M298 196 V132 C298 118 310 108 324 108 H522 C536 108 548 118 548 132 V140" stroke="var(--accent)" stroke-opacity="0.62" stroke-width="1.5" stroke-dasharray="5 5"/>
+                          <path d="M548 400 V414 C548 428 536 438 522 438 H108 C94 438 82 428 82 414 V316" stroke="var(--accent)" stroke-opacity="0.48" stroke-width="1.5" stroke-dasharray="5 5"/>
+                          <rect x="64" y="226" width="112" height="88" rx="10" fill="var(--surface-card)" stroke="var(--ink-primary)" stroke-opacity="0.34" stroke-width="1.5"/>
+                          <path d="M98 256 L84 270 L98 284" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M142 256 L156 270 L142 284" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          <line x1="126" y1="252" x2="114" y2="288" stroke="var(--ink-primary)" stroke-opacity="0.78" stroke-width="1.8" stroke-linecap="round"/>
+                          <rect x="238" y="196" width="120" height="148" rx="12" fill="var(--surface-card-elev)" stroke="var(--accent)" stroke-opacity="0.88" stroke-width="1.8"/>
+                          <rect x="256" y="218" width="84" height="28" rx="6" fill="var(--surface-card-inset)" stroke="var(--ink-primary)" stroke-opacity="0.24" stroke-width="1.2"/>
+                          <rect x="256" y="260" width="84" height="28" rx="6" fill="var(--surface-card-inset)" stroke="var(--accent)" stroke-opacity="0.62" stroke-width="1.2"/>
+                          <rect x="256" y="302" width="84" height="24" rx="6" fill="var(--surface-card-inset)" stroke="var(--ink-primary)" stroke-opacity="0.24" stroke-width="1.2"/>
+                          <circle cx="270" cy="232" r="3.5" fill="var(--ink-primary)" fill-opacity="0.74"/>
+                          <circle cx="270" cy="274" r="3.5" fill="var(--accent)"/>
+                          <circle cx="270" cy="314" r="3.5" fill="var(--ink-primary)" fill-opacity="0.56"/>
+                          <rect x="456" y="138" width="184" height="60" rx="10" fill="var(--surface-card)" stroke="var(--ink-primary)" stroke-opacity="0.28" stroke-width="1.4"/>
+                          <rect x="476" y="158" width="20" height="20" rx="5" fill="var(--surface-card-elev)" stroke="var(--accent)" stroke-width="1.4"/>
+                          <path d="M512 162 H612 M512 175 H578" stroke="var(--ink-primary)" stroke-opacity="0.64" stroke-width="2" stroke-linecap="round"/>
+                          <rect x="456" y="240" width="184" height="60" rx="10" fill="var(--surface-card)" stroke="var(--accent)" stroke-opacity="0.78" stroke-width="1.6"/>
+                          <rect x="476" y="260" width="20" height="20" rx="5" fill="var(--accent)"/>
+                          <path d="M512 264 H616 M512 277 H590" stroke="var(--ink-primary)" stroke-opacity="0.90" stroke-width="2" stroke-linecap="round"/>
+                          <rect x="456" y="342" width="184" height="60" rx="10" fill="var(--surface-card)" stroke="var(--ink-primary)" stroke-opacity="0.28" stroke-width="1.4"/>
+                          <rect x="476" y="362" width="20" height="20" rx="5" fill="var(--surface-card-elev)" stroke="var(--ink-primary)" stroke-opacity="0.56" stroke-width="1.4"/>
+                          <path d="M512 366 H604 M512 379 H564" stroke="var(--ink-primary)" stroke-opacity="0.60" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="238" cy="270" r="4.5" fill="var(--accent)"/>
+                          <circle cx="358" cy="270" r="4.5" fill="var(--accent)"/>
+                          <circle cx="456" cy="168" r="4" fill="var(--ink-primary)"/>
+                          <circle cx="456" cy="270" r="4.5" fill="var(--accent)"/>
+                          <circle cx="456" cy="372" r="4" fill="var(--ink-primary)"/>
+                          <g stroke="var(--accent)" stroke-opacity="0.48" stroke-width="1.4">
+                            <path d="M44 64 V44 H64"/>
+                            <path d="M676 64 V44 H656"/>
+                            <path d="M44 476 V496 H64"/>
+                            <path d="M676 476 V496 H656"/>
+                          </g>
+                        </svg>
                       </span>
                       <span class="card-front-body">
-                        <span class="card-front-kicker">01 &middot; Eksplorasi Kode</span>
+                        <span class="card-front-kicker">01 / Eksplorasi Kode</span>
                         <h3 class="card-front-title" translate="no">Vibe Coding</h3>
                         <p class="card-front-desc">
                           Mengoprek dan membangun ide aplikasi atau skrip secara cepat lewat iterasi langsung bersama alat bantu pemrograman.
@@ -562,10 +673,10 @@
                         <span class="card-back-num">02</span>
                         <svg class="card-crest" viewBox="0 0 140 180" fill="none">
                           <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
+                          <polygon points="70,22 114,90 70,158 26,90" stroke="var(--accent)" stroke-opacity="0.72" stroke-width="1.2"/>
                           <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
+                          <circle cx="70" cy="90" r="18" stroke="var(--accent)" stroke-opacity="0.88" stroke-width="1.3"/>
+                          <text x="70" y="96" text-anchor="middle" fill="var(--ink-heading)" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="19">Q</text>
                         </svg>
                         <span class="card-back-cue">Ketuk untuk buka</span>
                       </span>
@@ -573,17 +684,41 @@
 
                     <span class="card-face card-front">
                       <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-prompting.svg"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi prisma cahaya yang memecah berkas emas menjadi konstelasi untuk Prompting"
-                        >
+                        <svg class="card-art-img" viewBox="0 0 720 540" fill="none" role="img" aria-label="Diagram prisma yang memecah instruksi menjadi tiga jalur keluaran terstruktur untuk Prompting">
+                          <rect width="720" height="540" fill="var(--surface-card-inset)"/>
+                          <circle cx="360" cy="270" r="158" stroke="var(--ink-primary)" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="5 7"/>
+                          <circle cx="360" cy="270" r="204" stroke="var(--accent)" stroke-opacity="0.18" stroke-width="1"/>
+                          <line x1="88" y1="270" x2="632" y2="270" stroke="var(--ink-primary)" stroke-opacity="0.10" stroke-width="1"/>
+                          <line x1="78" y1="292" x2="288" y2="266" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+                          <circle cx="78" cy="292" r="5" fill="var(--accent)"/>
+                          <circle cx="158" cy="282" r="3.5" fill="var(--ink-primary)" fill-opacity="0.74"/>
+                          <line x1="430" y1="252" x2="574" y2="176" stroke="var(--accent)" stroke-opacity="0.84" stroke-width="1.8"/>
+                          <line x1="436" y1="270" x2="604" y2="270" stroke="var(--ink-primary)" stroke-opacity="0.88" stroke-width="2"/>
+                          <line x1="430" y1="288" x2="564" y2="362" stroke="var(--accent)" stroke-opacity="0.74" stroke-width="1.8"/>
+                          <polygon points="360,136 276,270 360,378" fill="var(--surface-card)" stroke="var(--ink-primary)" stroke-opacity="0.58" stroke-width="1.5"/>
+                          <polygon points="360,136 444,270 360,378" fill="var(--surface-card-elev)" stroke="var(--accent)" stroke-opacity="0.84" stroke-width="1.5"/>
+                          <polygon points="360,190 318,270 360,330 402,270" fill="var(--surface-card-inset)" stroke="var(--ink-primary)" stroke-opacity="0.46" stroke-width="1.2"/>
+                          <line x1="360" y1="136" x2="360" y2="378" stroke="var(--accent)" stroke-opacity="0.76" stroke-width="1.2"/>
+                          <g>
+                            <line x1="574" y1="176" x2="604" y2="270" stroke="var(--ink-primary)" stroke-opacity="0.24" stroke-width="1"/>
+                            <line x1="604" y1="270" x2="564" y2="362" stroke="var(--accent)" stroke-opacity="0.28" stroke-width="1"/>
+                            <circle cx="574" cy="176" r="14" fill="var(--surface-card-inset)" stroke="var(--accent)" stroke-opacity="0.60" stroke-width="1.3"/>
+                            <circle cx="574" cy="176" r="5.5" fill="var(--accent)"/>
+                            <circle cx="604" cy="270" r="14" fill="var(--surface-card-inset)" stroke="var(--ink-primary)" stroke-opacity="0.54" stroke-width="1.3"/>
+                            <circle cx="604" cy="270" r="5.5" fill="var(--ink-primary)"/>
+                            <circle cx="564" cy="362" r="14" fill="var(--surface-card-inset)" stroke="var(--accent)" stroke-opacity="0.60" stroke-width="1.3"/>
+                            <circle cx="564" cy="362" r="5.5" fill="var(--accent)"/>
+                          </g>
+                          <g stroke="var(--accent)" stroke-opacity="0.48" stroke-width="1.4">
+                            <path d="M44 64 V44 H64"/>
+                            <path d="M676 64 V44 H656"/>
+                            <path d="M44 476 V496 H64"/>
+                            <path d="M676 476 V496 H656"/>
+                          </g>
+                        </svg>
                       </span>
                       <span class="card-front-body">
-                        <span class="card-front-kicker">02 &middot; Arah Instruksi</span>
+                        <span class="card-front-kicker">02 / Arah Instruksi</span>
                         <h3 class="card-front-title" translate="no">Prompting</h3>
                         <p class="card-front-desc">
                           Menyusun instruksi yang terarah agar keluaran model AI akurat dan siap langsung dipakai.
@@ -608,10 +743,10 @@
                         <span class="card-back-num">03</span>
                         <svg class="card-crest" viewBox="0 0 140 180" fill="none">
                           <circle cx="70" cy="90" r="54" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 6"/>
-                          <polygon points="70,22 114,90 70,158 26,90" stroke="#f2c66d" stroke-opacity="0.65" stroke-width="1.2"/>
+                          <polygon points="70,22 114,90 70,158 26,90" stroke="var(--accent)" stroke-opacity="0.72" stroke-width="1.2"/>
                           <polygon points="70,42 98,90 70,138 42,90" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>
-                          <circle cx="70" cy="90" r="18" stroke="#f2c66d" stroke-opacity="0.8" stroke-width="1.3"/>
-                          <text x="70" y="96" text-anchor="middle" fill="#f5f2eb" font-family="Instrument Serif, Georgia, serif" font-size="22">Q</text>
+                          <circle cx="70" cy="90" r="18" stroke="var(--accent)" stroke-opacity="0.88" stroke-width="1.3"/>
+                          <text x="70" y="96" text-anchor="middle" fill="var(--ink-heading)" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="19">Q</text>
                         </svg>
                         <span class="card-back-cue">Ketuk untuk buka</span>
                       </span>
@@ -619,17 +754,65 @@
 
                     <span class="card-face card-front">
                       <span class="card-art-frame">
-                        <img
-                          class="card-art-img"
-                          src="./assets/img/skill-tkr.svg"
-                          width="720"
-                          height="540"
-                          decoding="async"
-                          alt="Ilustrasi piston mesin dan roda gigi presisi untuk Teknik Kendaraan Ringan"
-                        >
+                        <svg class="card-art-img" viewBox="0 0 720 540" fill="none" role="img" aria-label="Diagram teknis piston mesin dan roda gigi untuk Teknik Kendaraan Ringan">
+                          <rect width="720" height="540" fill="var(--surface-card-inset)"/>
+                          <circle cx="360" cy="268" r="184" stroke="var(--ink-primary)" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="6 8"/>
+                          <circle cx="360" cy="268" r="138" stroke="var(--accent)" stroke-opacity="0.26" stroke-width="1"/>
+                          <line x1="138" y1="268" x2="582" y2="268" stroke="var(--ink-primary)" stroke-opacity="0.12" stroke-width="1"/>
+                          <line x1="360" y1="68" x2="360" y2="468" stroke="var(--ink-primary)" stroke-opacity="0.12" stroke-width="1"/>
+                          <g transform="translate(216 294)" stroke="var(--ink-primary)" stroke-opacity="0.54" stroke-width="1.4">
+                            <circle r="48" fill="var(--surface-card)"/>
+                            <circle r="34" stroke-dasharray="8 6" stroke="var(--accent)" stroke-opacity="0.62"/>
+                            <circle r="14" fill="var(--surface-card-elev)" stroke="var(--accent)" stroke-opacity="0.86"/>
+                            <g stroke="var(--ink-primary)" stroke-opacity="0.64" stroke-width="5" stroke-linecap="round">
+                              <line x1="0" y1="-56" x2="0" y2="-48"/>
+                              <line x1="0" y1="48" x2="0" y2="56"/>
+                              <line x1="-56" y1="0" x2="-48" y2="0"/>
+                              <line x1="48" y1="0" x2="56" y2="0"/>
+                              <line x1="-39" y1="-39" x2="-34" y2="-34"/>
+                              <line x1="34" y1="34" x2="39" y2="39"/>
+                              <line x1="-39" y1="39" x2="-34" y2="34"/>
+                              <line x1="34" y1="-34" x2="39" y2="-39"/>
+                            </g>
+                          </g>
+                          <g transform="translate(504 232)" stroke="var(--ink-primary)" stroke-opacity="0.50" stroke-width="1.3">
+                            <circle r="40" fill="var(--surface-card)"/>
+                            <circle r="26" stroke-dasharray="6 5" stroke="var(--accent)" stroke-opacity="0.60"/>
+                            <circle r="10" fill="var(--surface-card-elev)" stroke="var(--ink-primary)" stroke-opacity="0.80"/>
+                            <g stroke="var(--accent)" stroke-opacity="0.72" stroke-width="4.2" stroke-linecap="round">
+                              <line x1="0" y1="-47" x2="0" y2="-40"/>
+                              <line x1="0" y1="40" x2="0" y2="47"/>
+                              <line x1="-47" y1="0" x2="-40" y2="0"/>
+                              <line x1="40" y1="0" x2="47" y2="0"/>
+                              <line x1="-33" y1="-33" x2="-28" y2="-28"/>
+                              <line x1="28" y1="28" x2="33" y2="33"/>
+                              <line x1="-33" y1="33" x2="-28" y2="28"/>
+                              <line x1="28" y1="-28" x2="33" y2="-33"/>
+                            </g>
+                          </g>
+                          <g>
+                            <rect x="296" y="128" width="128" height="106" rx="12" fill="var(--surface-card-elev)" stroke="var(--accent)" stroke-opacity="0.90" stroke-width="1.8"/>
+                            <line x1="306" y1="154" x2="414" y2="154" stroke="var(--ink-primary)" stroke-opacity="0.74" stroke-width="2"/>
+                            <line x1="306" y1="168" x2="414" y2="168" stroke="var(--accent)" stroke-opacity="0.88" stroke-width="2"/>
+                            <line x1="306" y1="182" x2="414" y2="182" stroke="var(--ink-primary)" stroke-opacity="0.50" stroke-width="1.5"/>
+                            <circle cx="360" cy="206" r="14" fill="var(--surface-card-inset)" stroke="var(--ink-primary)" stroke-opacity="0.84" stroke-width="1.5"/>
+                            <circle cx="360" cy="206" r="5" fill="var(--accent)"/>
+                            <path d="M348 220 L372 220 L380 352 L340 352 Z" fill="var(--surface-card)" stroke="var(--ink-primary)" stroke-opacity="0.66" stroke-width="1.5"/>
+                            <line x1="360" y1="232" x2="360" y2="338" stroke="var(--accent)" stroke-opacity="0.64" stroke-width="1.4"/>
+                            <circle cx="360" cy="370" r="34" fill="var(--surface-card)" stroke="var(--accent)" stroke-opacity="0.90" stroke-width="1.8"/>
+                            <circle cx="360" cy="370" r="18" stroke="var(--ink-primary)" stroke-opacity="0.58" stroke-width="1.3"/>
+                            <circle cx="360" cy="370" r="6" fill="var(--accent)"/>
+                          </g>
+                          <g stroke="var(--accent)" stroke-opacity="0.48" stroke-width="1.4">
+                            <path d="M44 64 V44 H64"/>
+                            <path d="M676 64 V44 H656"/>
+                            <path d="M44 476 V496 H64"/>
+                            <path d="M676 476 V496 H656"/>
+                          </g>
+                        </svg>
                       </span>
                       <span class="card-front-body">
-                        <span class="card-front-kicker">03 &middot; Otomotif</span>
+                        <span class="card-front-kicker">03 / Otomotif</span>
                         <h3 class="card-front-title">Pengetahuan Dasar Teknik Kendaraan Ringan</h3>
                         <p class="card-front-desc">
                           Memahami dasar komponen, perawatan, dan sistem kerja kendaraan ringan di bidang otomotif.
@@ -646,7 +829,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
-                <span>Sebelumnya</span>
+                <span class="deck-nav-label">Sebelumnya</span>
               </button>
 
               <div class="deck-dots" role="tablist" aria-label="Pilih kartu keahlian">
@@ -656,7 +839,7 @@
               </div>
 
               <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Kartu berikutnya">
-                <span>Berikutnya</span>
+                <span class="deck-nav-label">Berikutnya</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
@@ -669,19 +852,14 @@
       <section class="section section-projects" id="proyek" aria-labelledby="proyek-heading">
         <div class="container">
           <header class="section-head">
-            <h2 id="proyek-heading" class="section-title" data-word-reveal aria-label="Proyek yang sedang dibangun">
-              Proyek yang sedang <span class="rn-highlight" data-rn-type="underline">dibangun</span>
-            </h2>
+            <h2 id="proyek-heading" class="section-title">Proyek yang sedang dibangun</h2>
           </header>
 
-          <div class="projects-showcase" data-motion-group>
-            <article class="spotlight-feature glass-panel spotlight-card" data-motion-card>
+          <div class="projects-showcase">
+            <article class="spotlight-feature surface-panel">
               <div class="feature-copy-col">
                 <div class="project-top">
-                  <span class="status-tag" aria-label="Status proyek: In Progress">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span>In Progress</span>
-                  </span>
+                  <span class="status-tag">In Progress</span>
                 </div>
                 <h3 class="feature-title" translate="no">Velamare</h3>
                 <p class="feature-desc">
@@ -699,7 +877,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <span translate="no">Lihat repo Velamare</span>
+                    <span>Lihat repo <span translate="no">Velamare</span></span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <line x1="7" y1="17" x2="17" y2="7"></line>
                       <polyline points="8 7 17 7 17 16"></polyline>
@@ -708,22 +886,22 @@
                 </div>
               </div>
 
-              <div class="feature-art-stage" data-tilt-frame>
+              <div class="feature-art-stage">
                 <div class="feature-art-frame">
                   <img
                     class="feature-art-img"
-                    src="./assets/img/velamare-ui.webp"
-                    width="1400"
-                    height="817"
+                    src="./assets/img/velamare-logo.svg"
+                    width="512"
+                    height="512"
                     loading="lazy"
                     decoding="async"
-                    alt="Tampilan antarmuka Velamare: layar utama Obsidian dan pemutar musik adaptif lintas genre"
+                    alt="Logo Velamare"
                   >
                 </div>
               </div>
             </article>
 
-            <article class="glass-panel spotlight-card project-secondary" data-motion-card data-motion-interactive>
+            <article class="surface-panel project-secondary">
               <div class="project-secondary-copy">
                 <h3 class="project-title" translate="no">Scrape Collection</h3>
                 <p class="project-desc">
@@ -746,27 +924,25 @@
           </div>
         </div>
       </section>
+      </div>
 
-      <section class="section section-contact" id="kontak" aria-labelledby="kontak-heading">
+      <div class="stage-basecamp" id="stage-basecamp">
+        <section class="section section-contact" id="kontak" aria-labelledby="kontak-heading">
         <div class="container">
           <header class="section-head">
-            <h2 id="kontak-heading" class="section-title" data-word-reveal aria-label="Kontak untuk ngobrol">
-              Kontak untuk <span class="rn-highlight" data-rn-type="circle">ngobrol</span>
-            </h2>
+            <h2 id="kontak-heading" class="section-title">Kontak untuk ngobrol</h2>
           </header>
 
-          <div class="contact-grid" data-motion-group>
+          <div class="contact-grid">
             <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
+              class="surface-panel contact-row contact-row-link"
               href="https://github.com/qodalf2-svg"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Kunjungi GitHub qodalf2-svg"
             >
               <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
                 </svg>
               </span>
@@ -777,16 +953,14 @@
             </a>
 
             <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
+              class="surface-panel contact-row contact-row-link"
               href="https://instagram.com/drzanfaja"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Kunjungi Instagram drzanfaja"
             >
               <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect>
                   <circle cx="12" cy="12" r="4.2"></circle>
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
@@ -799,16 +973,14 @@
             </a>
 
             <a
-              class="glass-panel spotlight-card contact-row"
-              data-motion-card
-              data-motion-interactive
+              class="surface-panel contact-row contact-row-link"
               href="https://wa.me/6285933887116"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Hubungi lewat WhatsApp 6285933887116"
             >
               <span class="social-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/>
                 </svg>
               </span>
@@ -818,14 +990,14 @@
               </span>
             </a>
 
-            <div class="glass-panel spotlight-card contact-row contact-email-row" data-motion-card data-motion-interactive>
+            <div class="surface-panel contact-row contact-email-row">
               <a
                 class="contact-email-link"
                 href="mailto:qodalf@gmail.com"
                 aria-label="Kirim email ke qodalf@gmail.com"
               >
                 <span class="social-mark" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect>
                     <path d="M3.5 6.5L12 13l8.5-6.5"></path>
                   </svg>
@@ -842,17 +1014,156 @@
         </div>
       </section>
 
+      <section class="section section-theme" id="tema" aria-labelledby="tema-heading">
+        <div class="container">
+          <header class="section-head theme-section-head">
+            <div>
+              <h2 id="tema-heading" class="section-title">Pilih tema latar</h2>
+              <p class="theme-section-sub">Ganti suasana latar seluruh halaman sesuai selera.</p>
+            </div>
+            <span class="theme-active-badge" id="theme-active-badge" aria-live="polite">Aktif: Gunung</span>
+          </header>
+
+          <div class="theme-picker-grid" role="radiogroup" aria-label="Pilih tema latar belakang">
+            <button
+              type="button"
+              class="surface-panel theme-card is-active"
+              id="theme-opt-gunung"
+              role="radio"
+              aria-checked="true"
+              data-world-option="gunung"
+            >
+              <span class="theme-card-media">
+                <img
+                  class="theme-card-thumb"
+                  src="./assets/img/thumb-gunung.webp?v=20"
+                  width="560"
+                  height="315"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Pratinjau tema latar Gunung"
+                >
+                <span class="theme-card-state" aria-hidden="true">
+                  <span class="theme-state-dot"></span>
+                  <span class="theme-state-label">Aktif</span>
+                </span>
+              </span>
+              <span class="theme-card-body">
+                <span class="theme-card-top">
+                  <span class="theme-card-title">Gunung</span>
+                  <span class="theme-card-index">01</span>
+                </span>
+                <span class="theme-card-desc">Lautan awan puncak hingga dasar bukit</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="surface-panel theme-card"
+              id="theme-opt-laut"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-world-option="laut"
+            >
+              <span class="theme-card-media">
+                <img
+                  class="theme-card-thumb"
+                  src="./assets/img/thumb-laut.webp?v=20"
+                  width="560"
+                  height="315"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Pratinjau tema latar Laut"
+                >
+                <span class="theme-card-state" aria-hidden="true">
+                  <span class="theme-state-dot"></span>
+                  <span class="theme-state-label">Aktif</span>
+                </span>
+              </span>
+              <span class="theme-card-body">
+                <span class="theme-card-top">
+                  <span class="theme-card-title">Laut</span>
+                  <span class="theme-card-index">02</span>
+                </span>
+                <span class="theme-card-desc">Tebing ombak hidup hingga pesisir pantai senja</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="surface-panel theme-card"
+              id="theme-opt-perkotaan"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-world-option="perkotaan"
+            >
+              <span class="theme-card-media">
+                <img
+                  class="theme-card-thumb"
+                  src="./assets/img/thumb-perkotaan.webp?v=20"
+                  width="560"
+                  height="315"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Pratinjau tema latar Perkotaan"
+                >
+                <span class="theme-card-state" aria-hidden="true">
+                  <span class="theme-state-dot"></span>
+                  <span class="theme-state-label">Aktif</span>
+                </span>
+              </span>
+              <span class="theme-card-body">
+                <span class="theme-card-top">
+                  <span class="theme-card-title">Perkotaan</span>
+                  <span class="theme-card-index">03</span>
+                </span>
+                <span class="theme-card-desc">Siluet gedung senja hingga jalan layang</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <footer class="site-footer">
-        <div class="container footer-inner">
-          <p class="footer-item">&copy; <span id="year">2026</span> Qodri Alfauja</p>
-          <p class="footer-item" translate="no">Klaten, Indonesia</p>
-          <p class="footer-item" translate="no">qodrialfauja.my.id</p>
+        <div class="container footer-shell">
+          <div class="footer-top">
+            <a class="footer-brand" href="#beranda" aria-label="Qodri Alfauja, kembali ke atas">
+              <span class="footer-monogram" aria-hidden="true">Q</span>
+              <span class="footer-brand-text">
+                <span class="footer-brand-name" translate="no">Qodri Alfauja</span>
+                <span class="footer-brand-domain" translate="no">qodrialfauja.my.id</span>
+              </span>
+            </a>
+
+            <nav class="footer-nav" aria-label="Navigasi bawah">
+              <a href="#tentang">Tentang</a>
+              <a href="#keahlian">Keahlian</a>
+              <a href="#proyek">Proyek</a>
+              <a href="#kontak">Kontak</a>
+              <a href="#tema">Tema</a>
+              <button type="button" class="footer-nav-btn" id="reopen-lanyard-outro">Kartu ID</button>
+            </nav>
+          </div>
+
+          <div class="footer-bottom">
+            <p class="footer-item">&copy; <span id="year">2026</span> Qodri Alfauja, Klaten, Indonesia</p>
+            <a class="footer-top-jump" href="#beranda">
+              <span>Ke atas</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="6 11 12 5 18 11"></polyline>
+              </svg>
+            </a>
+          </div>
         </div>
       </footer>
+      </div>
     </div>
   </main>
 
-  <aside class="audio-pill glass-panel" aria-label="Musik latar Bertaut oleh Nadin Amizah">
+  <aside class="audio-pill" aria-label="Musik latar Bertaut oleh Nadin Amizah">
     <audio id="bg-audio" preload="metadata" loop>
       <source src="./assets/audio/bertaut.mp3" type="audio/mpeg">
     </audio>
@@ -901,12 +1212,6 @@
     </div>
   </aside>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/motion@12.23.24/dist/motion.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js" defer></script>
-  <script src="./script.js?v=7" defer></script>
+  <script src="./script.js?v=21" defer></script>
 </body>
 </html>

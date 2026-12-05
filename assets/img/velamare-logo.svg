@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
+  <defs>
+    <radialGradient id="obsidianBg" cx="50%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#171C26"/>
+      <stop offset="56%" stop-color="#101318"/>
+      <stop offset="100%" stop-color="#0B0D11"/>
+    </radialGradient>
+    <radialGradient id="coralAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8554E" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#E8554E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Adaptive Icon Background Layer -->
+  <rect width="108" height="108" fill="url(#obsidianBg)"/>
+
+  <!-- Subtle Coral Halo -->
+  <circle cx="50.6" cy="51.8" r="7.4" fill="url(#coralAura)"/>
+
+  <!-- Foreground: Upper-Right V Arm (tucked cleanly above wave crest) -->
+  <path fill="#F8F9FA" d="M 64.6,34.4 L 72.4,34.4 L 65.8,49.4 C 62.2,49.4 59.0,50.8 56.6,52.8 Z"/>
+
+  <!-- Foreground: Left V Arm flowing seamlessly into Ocean Wave Crest & Tail -->
+  <path fill="#F8F9FA" d="M 28.6,34.4
+    L 36.4,34.4
+    L 49.4,65.8
+    C 50.0,67.1 51.3,67.1 52.0,65.6
+    C 54.8,58.8 58.8,52.0 65.6,52.0
+    C 70.8,52.0 74.4,54.9 75.8,58.1
+    C 72.4,57.4 70.0,59.4 70.0,62.3
+    C 70.0,65.7 73.0,67.9 76.4,67.4
+    C 78.6,67.1 80.5,65.9 82.0,64.1
+    C 80.4,68.8 76.0,71.8 70.9,71.4
+    C 66.2,71.0 62.8,67.2 63.3,62.2
+    C 63.6,59.4 65.2,58.0 66.4,57.6
+    C 63.4,56.8 60.2,59.6 58.0,65.8
+    C 56.3,70.5 53.5,73.6 49.8,73.6
+    L 44.8,73.6
+    Z"/>
+
+  <!-- Foreground: Luminous Coral Indicator Dot -->
+  <circle cx="50.6" cy="51.8" r="3.1" fill="#E8554E"/>
+</svg>
