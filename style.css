@@ -13,9 +13,9 @@
 
   --ground: #14120f;
   --ground-band: rgba(20, 17, 14, 0.28);
-  --surface: rgba(22, 18, 15, 0.74);
+  --surface: rgba(22, 18, 15, 0.84);
   --surface-mobile: rgba(20, 17, 14, 0.88);
-  --surface-raised: rgba(36, 29, 23, 0.88);
+  --surface-raised: rgba(36, 29, 23, 0.92);
   --surface-header: rgba(18, 15, 12, 0.82);
   --surface-header-solid: #14110e;
   --surface-audio: rgba(20, 17, 14, 0.88);
@@ -109,9 +109,9 @@ html[data-sky="sore"] {
 html[data-world="laut"] {
   --ground: #0b1419;
   --ground-band: rgba(11, 20, 25, 0.30);
-  --surface: rgba(11, 22, 29, 0.76);
+  --surface: rgba(11, 22, 29, 0.84);
   --surface-mobile: rgba(11, 20, 27, 0.90);
-  --surface-raised: rgba(18, 35, 45, 0.90);
+  --surface-raised: rgba(18, 35, 45, 0.92);
   --surface-header: rgba(9, 18, 24, 0.84);
   --surface-header-solid: #0b151c;
   --surface-audio: rgba(10, 20, 26, 0.90);
@@ -176,9 +176,9 @@ html[data-world="laut"] {
 html[data-world="perkotaan"] {
   --ground: #0e1019;
   --ground-band: rgba(14, 16, 25, 0.30);
-  --surface: rgba(15, 18, 30, 0.78);
+  --surface: rgba(15, 18, 30, 0.85);
   --surface-mobile: rgba(15, 18, 29, 0.90);
-  --surface-raised: rgba(25, 29, 47, 0.90);
+  --surface-raised: rgba(25, 29, 47, 0.93);
   --surface-header: rgba(12, 15, 25, 0.84);
   --surface-header-solid: #0f121e;
   --surface-audio: rgba(14, 17, 28, 0.90);
@@ -379,16 +379,12 @@ p {
   background-color: var(--surface);
   border: 1px solid var(--hairline);
   box-shadow: var(--panel-shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: border-color 220ms var(--ease-out), background-color 240ms var(--ease-out), color 220ms var(--ease-out);
 }
 
 @media (hover: none), (max-width: 899px) {
   .surface-panel {
     background-color: var(--surface-mobile);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
@@ -654,8 +650,10 @@ p {
   background-color: var(--ground);
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition: opacity 620ms var(--ease-out);
-  will-change: transform, opacity;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style paint;
 }
 
 .world-photo-layer {
@@ -665,13 +663,12 @@ p {
   background-position: 42% top;
   background-repeat: no-repeat;
   opacity: 0;
-  transition: opacity 620ms var(--ease-out);
-  will-change: opacity;
+  visibility: hidden;
+  transition: opacity 520ms var(--ease-out), visibility 0s linear 520ms;
 }
 
 .world-layer-gunung {
   background-image: url("./assets/img/bg-mountain-journey.webp?v=13");
-  opacity: 1;
 }
 
 .world-layer-laut {
@@ -692,12 +689,16 @@ p {
   display: block;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 540ms var(--ease-out);
-  will-change: opacity;
+  visibility: hidden;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms;
 }
 
 html[data-world="laut"] .ocean-webgl-canvas.is-ready {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .world-motion-canvas {
@@ -708,25 +709,36 @@ html[data-world="laut"] .ocean-webgl-canvas.is-ready {
   display: block;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 540ms var(--ease-out);
+  visibility: hidden;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms;
 }
 
 html[data-world="perkotaan"] .world-motion-canvas {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms var(--ease-out), visibility 0s linear 0s;
 }
 
 html[data-world="gunung"] .world-layer-gunung,
 html[data-world="laut"] .world-layer-laut,
 html[data-world="perkotaan"] .world-layer-perkotaan {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 520ms var(--ease-out), visibility 0s linear 0s;
 }
 
-html[data-world="laut"] .world-layer-gunung,
-html[data-world="perkotaan"] .world-layer-gunung {
-  opacity: 0;
-}
+/* Realistic seamlessly-tiled photographic cloud bands drifting on GPU compositor (zero JS per-frame mutations) */
 
-/* Realistic seamlessly-tiled photographic cloud bands drifting in 3D parallax across each altitude */
+@keyframes cloudBandDrift {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
 
 .cloud-band {
   position: absolute;
@@ -736,81 +748,64 @@ html[data-world="perkotaan"] .world-layer-gunung {
   background-size: 50% 100%;
   background-position: 0 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 560ms var(--ease-out);
+  will-change: transform;
+  animation: cloudBandDrift var(--cloud-dur, 42s) linear infinite;
+  animation-delay: var(--cloud-delay, 0s);
 }
 
-.cloud-band-sea-far {
-  top: 19.5%;
-  height: 15.5%;
-  background-image: url("./assets/img/cloud-sea.webp?v=14");
-  opacity: 0.48;
-  mix-blend-mode: screen;
+body.is-sky-paused .cloud-band,
+body.is-lanyard-locked .cloud-band,
+body.is-theme-gate-open .cloud-band {
+  animation-play-state: paused;
+}
+
+/* Keep 3 crisp parallax cloud bands active on Gunung (avoid 6 overlapping 200%-wide layers) */
+.cloud-band-sea-far,
+.cloud-band-slope-far,
+.cloud-band-basecamp {
+  display: none;
 }
 
 .cloud-band-sea-near {
-  top: 23.2%;
-  height: 16%;
+  top: 21.8%;
+  height: 16.5%;
   background-image: url("./assets/img/cloud-sea.webp?v=14");
-  opacity: 0.62;
-}
-
-.cloud-band-slope-far {
-  top: 29.5%;
-  height: 20%;
-  background-image: url("./assets/img/cloud-slope.webp?v=14");
-  opacity: 0.54;
-  mix-blend-mode: screen;
+  opacity: 0.56;
+  --cloud-dur: 34s;
+  --cloud-delay: -18s;
 }
 
 .cloud-band-slope-near {
-  top: 34%;
-  height: 21.5%;
+  top: 33.5%;
+  height: 21%;
   background-image: url("./assets/img/cloud-slope.webp?v=14");
-  opacity: 0.68;
+  opacity: 0.60;
+  --cloud-dur: 26s;
+  --cloud-delay: -12s;
 }
 
 .cloud-band-valley {
   top: 52.5%;
   height: 15.5%;
   background-image: url("./assets/img/cloud-valley.webp?v=14");
-  opacity: 0.64;
-}
-
-.cloud-band-basecamp {
-  top: 62%;
-  height: 12.5%;
-  background-image: url("./assets/img/cloud-valley.webp?v=14");
-  opacity: 0.34;
-  mix-blend-mode: screen;
-}
-
-html[data-world="laut"] .cloud-band-sea-far {
-  opacity: 0.30;
+  opacity: 0.54;
+  --cloud-dur: 36s;
+  --cloud-delay: -8s;
 }
 
 html[data-world="laut"] .cloud-band-sea-near,
-html[data-world="laut"] .cloud-band-slope-far,
-html[data-world="laut"] .cloud-band-slope-near,
-html[data-world="laut"] .cloud-band-basecamp {
-  opacity: 0;
+html[data-world="laut"] .cloud-band-slope-near {
+  display: none;
 }
 
 html[data-world="laut"] .cloud-band-valley {
-  opacity: 0.24;
-}
-
-html[data-world="perkotaan"] .cloud-band-sea-far {
-  opacity: 0.16;
+  opacity: 0.22;
 }
 
 html[data-world="perkotaan"] .cloud-band-sea-near,
-html[data-world="perkotaan"] .cloud-band-slope-far,
 html[data-world="perkotaan"] .cloud-band-slope-near,
-html[data-world="perkotaan"] .cloud-band-valley,
-html[data-world="perkotaan"] .cloud-band-basecamp {
-  opacity: 0;
+html[data-world="perkotaan"] .cloud-band-valley {
+  display: none;
 }
 
 .world-wib-grade,
@@ -3653,6 +3648,7 @@ body.is-theme-gate-open .audio-pill {
   .typewriter-cursor,
   .lanyard-rig,
   .lanyard-stage,
+  .cloud-band,
   .descent-mist-layer {
     animation: none;
   }

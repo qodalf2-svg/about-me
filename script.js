@@ -158,14 +158,41 @@
     applySkyPhase(phase);
   }
 
-  // Single rAF-coalesced native scroll dispatcher.
+  // Immediate zero-layout-read scroll dispatcher + rAF-coalesced secondary subscribers.
+  const immediateScrollSubscribers = new Set();
   const scrollSubscribers = new Set();
+  let lastScrollActivityTs = 0;
+  let lastObservedScrollY = window.scrollY;
+  const SCROLL_QUIET_MS = 240;
+  const markScrollActive = () => {
+    lastScrollActivityTs = performance.now();
+  };
+  const isActivelyScrolling = () => {
+    const sy = window.scrollY;
+    if (sy !== lastObservedScrollY) {
+      lastObservedScrollY = sy;
+      lastScrollActivityTs = performance.now();
+      return true;
+    }
+    return performance.now() - lastScrollActivityTs < SCROLL_QUIET_MS;
+  };
+  const isGateCoveringScreen = () =>
+    document.body.classList.contains("is-lanyard-locked") ||
+    document.body.classList.contains("is-theme-gate-open");
+
   const notifyScrollSubscribers = (scrollY) => {
     for (const fn of scrollSubscribers) fn(scrollY);
   };
 
+  window.addEventListener("wheel", markScrollActive, { passive: true });
+  window.addEventListener("touchmove", markScrollActive, { passive: true });
+
   let scrollTicking = false;
   window.addEventListener("scroll", () => {
+    const sy = window.scrollY;
+    lastObservedScrollY = sy;
+    lastScrollActivityTs = performance.now();
+    for (const fn of immediateScrollSubscribers) fn(sy);
     if (scrollTicking) return;
     scrollTicking = true;
     window.requestAnimationFrame(() => {
@@ -174,17 +201,29 @@
     });
   }, { passive: true });
 
-  // Scroll progress bar in header.
+  // Scroll progress bar in header (cached maxScroll, zero layout reads during scroll).
   const scrollProgressBar = document.getElementById("scroll-progress-bar");
+  let cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  let lastDocW = window.innerWidth;
+  let lastDocH = window.innerHeight;
+  const refreshCachedMaxScroll = () => {
+    cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  };
+  window.addEventListener("load", refreshCachedMaxScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w === lastDocW && Math.abs(h - lastDocH) < 180) return;
+    lastDocW = w;
+    lastDocH = h;
+    refreshCachedMaxScroll();
+  }, { passive: true });
+  if (typeof ResizeObserver === "function" && document.body) {
+    new ResizeObserver(refreshCachedMaxScroll).observe(document.body);
+  }
   if (scrollProgressBar) {
-    let maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    const updateMaxScroll = () => {
-      maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    };
-    window.addEventListener("load", updateMaxScroll, { passive: true });
-    window.addEventListener("resize", updateMaxScroll, { passive: true });
-    scrollSubscribers.add((scrollY) => {
-      const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
+    immediateScrollSubscribers.add((scrollY) => {
+      const pct = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
       scrollProgressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
     });
   }
@@ -624,7 +663,7 @@
     });
   }
 
-  // Subtle drifting mountain mist & twilight star overlay over the photorealistic hero backdrop.
+  // Lightweight cached-sprite atmosphere mist & twilight star overlay (0.5x res, 15fps, paused during active scroll/gates).
   function createAtmosphereOverlay(canvas) {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return null;
@@ -633,10 +672,8 @@
     let simTime = 12.0;
     let lastRenderTs = 0;
     let rafId = null;
-    let heroVisible = true;
-    const FRAME_MS = 1000 / 30;
+    const FRAME_MS = 1000 / 15;
 
-    // Deterministic high-altitude mist wisps & subtle upper-sky stars.
     const wisps = [
       { x: 0.16, y: 0.66, rx: 0.34, ry: 0.09, speed: 0.0085, alpha: 0.72 },
       { x: 0.58, y: 0.74, rx: 0.42, ry: 0.11, speed: 0.0062, alpha: 0.64 },
@@ -644,7 +681,7 @@
       { x: 0.36, y: 0.84, rx: 0.46, ry: 0.12, speed: 0.0050, alpha: 0.78 }
     ];
 
-    const stars = Array.from({ length: 48 }, (_, i) => {
+    const stars = Array.from({ length: 40 }, (_, i) => {
       const s1 = Math.sin(i * 127.1 + 19.3) * 43758.5453;
       const s2 = Math.sin(i * 269.5 + 73.1) * 24634.6345;
       const s3 = Math.sin(i * 419.2 + 11.7) * 19583.1234;
@@ -652,19 +689,40 @@
       return {
         x: f(s1),
         y: 0.04 + f(s2) * 0.34,
-        r: 0.7 + f(s3) * 1.15,
+        r: 0.65 + f(s3) * 1.0,
         twinkle: 0.8 + f(s1 + s2) * 2.2,
         offset: f(s2 + s3) * Math.PI * 2
       };
     });
 
+    // Pre-baked radial mist sprite cache keyed by RGB string (zero per-frame gradient allocations).
+    const spriteCache = new Map();
+    const getMistSprite = (rgb) => {
+      const key = rgb.join(",");
+      let sp = spriteCache.get(key);
+      if (sp) return sp;
+      sp = document.createElement("canvas");
+      sp.width = 128;
+      sp.height = 128;
+      const sctx = sp.getContext("2d");
+      if (sctx) {
+        const g = sctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, `rgba(${key}, 1)`);
+        g.addColorStop(0.55, `rgba(${key}, 0.38)`);
+        g.addColorStop(1, `rgba(${key}, 0)`);
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, 128, 128);
+      }
+      spriteCache.set(key, sp);
+      return sp;
+    };
+
     const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(rect.width || window.innerWidth, 1);
-      const h = Math.max(rect.height || window.innerHeight, 1);
-      const scale = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.max(320, Math.round(w * scale));
-      canvas.height = Math.max(240, Math.round(h * scale));
+      const w = Math.max(window.innerWidth, 1);
+      const h = Math.max(window.innerHeight, 1);
+      // Soft mist & subtle stars render at 0.5x logical resolution (~4-6x faster fillrate).
+      canvas.width = Math.max(240, Math.round(w * 0.5));
+      canvas.height = Math.max(180, Math.round(h * 0.5));
     };
 
     const drawFrame = () => {
@@ -678,64 +736,45 @@
           const pulse = 0.6 + 0.4 * Math.sin(simTime * st.twinkle + st.offset);
           const a = meta.starAlpha * pulse * 0.75;
           ctx.fillStyle = `rgba(232, 240, 255, ${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(st.x * w, st.y * h, st.r, st.r);
         }
       }
 
       const worldMeta = WORLD_META[activeWorld] || WORLD_META.gunung;
-      const [r, g, b] = worldMeta.mistRgb || meta.mistRgb;
+      const rgb = worldMeta.mistRgb || meta.mistRgb;
       const mistScale = worldMeta.mistScale ?? 1.0;
-      for (const wisp of wisps) {
-        const cx = ((wisp.x + simTime * wisp.speed) % 1.4 - 0.2) * w;
-        const cy = (wisp.y + Math.sin(simTime * 0.18 + wisp.x * 6.0) * 0.012) * h;
-        const radX = wisp.rx * w;
-        const radY = wisp.ry * h;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, radY / Math.max(radX, 1));
-        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radX);
-        const peak = meta.mistAlpha * mistScale * wisp.alpha;
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${peak.toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(peak * 0.38).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, radX, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      const baseAlpha = meta.mistAlpha * mistScale;
+      if (baseAlpha > 0.005) {
+        const sprite = getMistSprite(rgb);
+        for (const wisp of wisps) {
+          const cx = ((wisp.x + simTime * wisp.speed) % 1.4 - 0.2) * w;
+          const cy = (wisp.y + Math.sin(simTime * 0.18 + wisp.x * 6.0) * 0.012) * h;
+          const radX = wisp.rx * w;
+          const radY = wisp.ry * h;
+          ctx.globalAlpha = Math.min(1, baseAlpha * wisp.alpha);
+          ctx.drawImage(sprite, cx - radX, cy - radY, radX * 2, radY * 2);
+        }
+        ctx.globalAlpha = 1;
       }
 
       canvas.classList.add("is-ready");
     };
 
-    const cloudBands = Array.from(document.querySelectorAll(".cloud-band[data-cloud-speed]")).map((el) => ({
-      el,
-      speed: parseFloat(el.getAttribute("data-cloud-speed") || "1") || 1,
-      offset: parseFloat(el.getAttribute("data-cloud-offset") || "0") || 0
-    }));
-
-    const updateCloudBands = () => {
-      for (const band of cloudBands) {
-        const raw = (band.offset + simTime * band.speed) % 50;
-        const xPct = raw > 0 ? raw - 50 : raw;
-        band.el.style.transform = `translate3d(${xPct.toFixed(3)}%, 0, 0)`;
-      }
-    };
-
-    const shouldAnimate = () => !document.hidden && !reducedMotionQuery.matches && !userPausedMotion;
-    let lastCloudTs = 0;
+    const shouldAnimate = () =>
+      !document.hidden &&
+      !reducedMotionQuery.matches &&
+      !userPausedMotion &&
+      !isGateCoveringScreen();
+    let lastTickTs = 0;
 
     const loop = (ts) => {
       rafId = null;
       if (!shouldAnimate()) return;
-      const dt = Math.min(0.1, (ts - (lastCloudTs || ts)) / 1000);
-      lastCloudTs = ts;
+      const dt = Math.min(0.1, (ts - (lastTickTs || ts)) / 1000);
+      lastTickTs = ts;
       simTime += dt;
-      updateCloudBands();
-      if (ts - lastRenderTs >= FRAME_MS) {
+      // Yield 100% of frame budget during active scroll bursts; mist resumes seamlessly once scroll settles.
+      if (!isActivelyScrolling() && ts - lastRenderTs >= FRAME_MS) {
         lastRenderTs = ts;
         drawFrame();
       }
@@ -745,7 +784,7 @@
     const ensureLoop = () => {
       if (shouldAnimate() && rafId === null) {
         const now = performance.now();
-        lastCloudTs = now;
+        lastTickTs = now;
         lastRenderTs = now;
         rafId = window.requestAnimationFrame(loop);
       } else if (!shouldAnimate() && rafId !== null) {
@@ -754,14 +793,12 @@
       }
     };
 
-    // Deterministic hook for frame-accurate preview capture & testing.
     window.__setCloudTime = (nextSec) => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
       simTime = Number(nextSec) || 0;
-      updateCloudBands();
       drawFrame();
       if (worldMotionRenderer) worldMotionRenderer.setTime(simTime);
     };
@@ -780,13 +817,11 @@
 
     document.addEventListener("visibilitychange", ensureLoop);
     reducedMotionQuery.addEventListener("change", () => {
-      updateCloudBands();
       drawFrame();
       ensureLoop();
     });
 
     resize();
-    updateCloudBands();
     drawFrame();
     ensureLoop();
 
@@ -826,7 +861,7 @@
     `;
 
     const FS = `
-      precision highp float;
+      precision mediump float;
       varying vec2 vScreen;
       uniform sampler2D uTex;
       uniform vec2 uViewport;
@@ -852,7 +887,6 @@
         return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
       }
 
-      // Piecewise cliff silhouette calibrated to bg-ocean-journey.webp (1920x2760)
       float cliffEdge(float y) {
         float x = 0.50;
         if (y < 0.215) {
@@ -869,25 +903,22 @@
         return x;
       }
 
-      // Fast single-pass analytical Gerstner wave height + (dh/dx, dh/dy) gradient
+      // Fast 3-wave analytical Gerstner wave height + gradient (mobile GPU friendly)
       vec3 oceanWaveGrad(vec2 p, float t, vec2 dir, float persp) {
         vec2 q = vec2(p.x, p.y * persp);
-        float n = vnoise(q * 3.8 - dir * t * 0.55) * 2.6;
+        float n = vnoise(q * 3.6 - dir * t * 0.55) * 2.2;
         vec2 k1 = dir * 19.0;
-        vec2 k2 = vec2(dir.x * 0.72 - dir.y * 0.54, dir.y * 0.88 + dir.x * 0.22) * 33.0;
-        vec2 k3 = vec2(dir.x * 0.45 + dir.y * 0.62, dir.y * 0.80 - dir.x * 0.35) * 52.0;
-        vec2 k4 = vec2(-dir.y * 0.40 + dir.x * 0.82, dir.y * 1.05) * 82.0;
+        vec2 k2 = vec2(dir.x * 0.72 - dir.y * 0.54, dir.y * 0.88 + dir.x * 0.22) * 34.0;
+        vec2 k3 = vec2(dir.x * 0.45 + dir.y * 0.62, dir.y * 0.80 - dir.x * 0.35) * 56.0;
 
         float ph1 = dot(q, k1) - t * 2.45 + n;
-        float ph2 = dot(q, k2) - t * 3.20 + n * 0.7 + 1.3;
-        float ph3 = dot(q, k3) - t * 4.10 - n * 0.5 + 2.6;
-        float ph4 = dot(q, k4) - t * 5.20 + 0.9;
+        float ph2 = dot(q, k2) - t * 3.25 + n * 0.6 + 1.3;
+        float ph3 = dot(q, k3) - t * 4.20 + 2.4;
 
-        float h = sin(ph1) * 0.46 + sin(ph2) * 0.27 + sin(ph3) * 0.16 + sin(ph4) * 0.09;
-        vec2 g = cos(ph1) * 0.46 * k1
-               + cos(ph2) * 0.27 * k2
-               + cos(ph3) * 0.16 * k3
-               + cos(ph4) * 0.09 * k4;
+        float h = sin(ph1) * 0.50 + sin(ph2) * 0.31 + sin(ph3) * 0.19;
+        vec2 g = cos(ph1) * 0.50 * k1
+               + cos(ph2) * 0.31 * k2
+               + cos(ph3) * 0.19 * k3;
         return vec3(h, g * 0.018);
       }
 
@@ -907,99 +938,86 @@
         }
 
         float t = uTime;
-        float baseLuma = dot(col, vec3(0.299, 0.587, 0.114));
-
-        // --- Zone 1: Upper coastal cliff rolling ocean surf (y: 0.175..0.402, right of cliff) ---
-        float cEdge = cliffEdge(clampedUv.y);
-        float z1 = smoothstep(cEdge - 0.012, cEdge + 0.036, clampedUv.x)
-                 * smoothstep(0.178, 0.208, clampedUv.y)
-                 * (1.0 - smoothstep(0.352, 0.402, clampedUv.y));
-
-        // --- Zone 2: Mid sunset horizon swells & sunlit shoreline swash (y: 0.506..0.678) ---
-        float z2Depth = clamp((clampedUv.y - 0.506) / 0.172, 0.0, 1.0);
-        float z2Swell = smoothstep(0.506, 0.520, clampedUv.y) * (1.0 - smoothstep(0.568, 0.596, clampedUv.y));
-        float z2Swash = smoothstep(0.564, 0.594, clampedUv.y) * (1.0 - smoothstep(0.646, 0.678, clampedUv.y));
-        float z2 = clamp(z2Swell + z2Swash, 0.0, 1.0);
-
-        // --- Zone 3: Bottom twilight rocky beach surf (y: 0.800..0.962, dark boulders preserved) ---
-        float seaStack = smoothstep(0.70, 0.745, clampedUv.x) * (1.0 - smoothstep(0.805, 0.845, clampedUv.y));
-        float rockKeep = smoothstep(0.115, 0.255, baseLuma);
-        float z3 = smoothstep(0.798, 0.822, clampedUv.y)
-                 * (1.0 - smoothstep(0.932, 0.962, clampedUv.y))
-                 * (1.0 - seaStack)
-                 * rockKeep;
-
-        // Dual-phase staggered flow weights (seamless continuous forward motion without snapping)
         float p0 = fract(t * 0.24);
         float p1 = fract(t * 0.24 + 0.5);
         float flowBlend = abs(2.0 * p0 - 1.0);
 
-        // Apply Zone 1: Rolling coastal swells crashing diagonally toward the cliff
-        if (z1 > 0.002) {
-          float persp1 = mix(2.7, 1.25, clamp((clampedUv.y - 0.18) / 0.21, 0.0, 1.0));
-          vec2 dir1 = normalize(vec2(-0.52, 0.85));
-          vec3 wg1 = oceanWaveGrad(clampedUv * vec2(1.4, 2.2), t, dir1, persp1);
-          float h0 = wg1.x;
-          vec2 grad1 = wg1.yz;
-
-          vec2 flow1 = dir1 * vec2(0.017, 0.013) * z1;
-          vec2 rip1 = grad1 * vec2(0.014, 0.011) * z1;
-          vec3 sA = texture2D(uTex, clamp(clampedUv - flow1 * (p0 - 0.5) + rip1, 0.001, 0.999)).rgb;
-          vec3 sB = texture2D(uTex, clamp(clampedUv - flow1 * (p1 - 0.5) - rip1 * 0.65, 0.001, 0.999)).rgb;
-          vec3 water1 = mix(sA, sB, flowBlend);
-
-          float crest = smoothstep(0.28, 0.86, h0);
-          float foamMask = smoothstep(0.26, 0.58, dot(water1, vec3(0.33))) * crest;
-          float spec = pow(clamp(0.45 + grad1.y * 1.15 - grad1.x * 0.45, 0.0, 1.0), 4.0) * 0.26;
-          water1 += uSkyTint * (spec * 0.55 + foamMask * 0.18);
-          water1 *= (0.93 + 0.12 * h0);
-          col = mix(col, water1, z1);
-        }
-
-        // Apply Zone 2: Perspective horizon swells + sunlit shallow wave swash & golden glints
-        if (z2 > 0.002) {
-          float persp2 = mix(4.2, 1.50, z2Depth);
-          vec2 dir2 = vec2(0.08, 0.996);
-          vec3 wg2 = oceanWaveGrad(clampedUv * vec2(1.6, 2.5), t * 1.12, dir2, persp2);
-          float h0 = wg2.x;
-          vec2 grad2 = wg2.yz;
-
-          float flowAmp = mix(0.006, 0.017, z2Depth) * z2;
-          vec2 flow2 = vec2(0.0016, flowAmp);
-          vec2 rip2 = vec2(grad2.x * 0.016, grad2.y * 0.0085) * z2;
-
-          vec3 sA = texture2D(uTex, clamp(clampedUv - flow2 * (p0 - 0.5) + rip2, 0.001, 0.999)).rgb;
-          vec3 sB = texture2D(uTex, clamp(clampedUv - flow2 * (p1 - 0.5) - rip2 * 0.65, 0.001, 0.999)).rgb;
-          vec3 water2 = mix(sA, sB, flowBlend);
-
-          float sunCol = exp(-pow((clampedUv.x - 0.175) / 0.145, 2.0));
-          float glintNoise = vnoise(vec2(clampedUv.x * 46.0 + sin(t * 0.7) * 1.2, clampedUv.y * 130.0 - t * 2.4));
-          float glint = pow(clamp(glintNoise * (0.65 + 0.55 * h0), 0.0, 1.0), 5.0) * sunCol * z2;
-          water2 = water2 * (0.94 + 0.11 * h0)
-                 + vec3(1.0, 0.87, 0.64) * glint * 0.54
-                 + uSkyTint * smoothstep(0.38, 0.90, h0) * z2Swell * 0.11;
-          col = mix(col, water2, z2);
-        }
-
-        // Apply Zone 3: Twilight misty surf surging & ebbing around solid dark boulders
-        if (z3 > 0.002) {
-          float surge = sin(t * 0.95 - clampedUv.y * 18.0);
-          vec2 dir3 = vec2(0.14, 0.99);
-          vec3 wg3 = oceanWaveGrad(clampedUv * vec2(1.5, 2.1), t * 0.78, dir3, 1.75);
-          float h0 = wg3.x;
-          vec2 grad3 = wg3.yz;
-
-          vec2 flow3 = vec2(0.0045 * surge, 0.010) * z3;
-          vec2 rip3 = grad3 * vec2(0.011, 0.008) * z3;
-          vec3 sA = texture2D(uTex, clamp(clampedUv - flow3 * (p0 - 0.5) + rip3, 0.001, 0.999)).rgb;
-          vec3 sB = texture2D(uTex, clamp(clampedUv - flow3 * (p1 - 0.5) - rip3 * 0.6, 0.001, 0.999)).rgb;
-          vec3 water3 = mix(sA, sB, flowBlend);
-
-          float safeWeight = smoothstep(0.09, 0.22, dot(water3, vec3(0.299, 0.587, 0.114)));
-          water3 = mix(col, water3, safeWeight);
-          float foamPulse = smoothstep(0.15, 0.85, surge * 0.5 + 0.5) * smoothstep(0.26, 0.78, h0);
-          water3 += mix(uSkyTint, vec3(0.95, 0.82, 0.72), 0.45) * foamPulse * 0.12;
-          col = mix(col, water3, z3);
+        // Zone 1: Upper coastal cliff rolling ocean surf (early-out by Y band)
+        if (clampedUv.y > 0.175 && clampedUv.y < 0.405) {
+          float cEdge = cliffEdge(clampedUv.y);
+          float z1 = smoothstep(cEdge - 0.012, cEdge + 0.036, clampedUv.x)
+                   * smoothstep(0.178, 0.208, clampedUv.y)
+                   * (1.0 - smoothstep(0.352, 0.402, clampedUv.y));
+          if (z1 > 0.004) {
+            float persp1 = mix(2.7, 1.25, clamp((clampedUv.y - 0.18) / 0.21, 0.0, 1.0));
+            vec2 dir1 = vec2(-0.5215, 0.8532);
+            vec3 wg1 = oceanWaveGrad(clampedUv * vec2(1.4, 2.2), t, dir1, persp1);
+            float h0 = wg1.x;
+            vec2 grad1 = wg1.yz;
+            vec2 flow1 = dir1 * vec2(0.017, 0.013) * z1;
+            vec2 rip1 = grad1 * vec2(0.014, 0.011) * z1;
+            vec3 sA = texture2D(uTex, clamp(clampedUv - flow1 * (p0 - 0.5) + rip1, 0.001, 0.999)).rgb;
+            vec3 sB = texture2D(uTex, clamp(clampedUv - flow1 * (p1 - 0.5) - rip1 * 0.65, 0.001, 0.999)).rgb;
+            vec3 water1 = mix(sA, sB, flowBlend);
+            float crest = smoothstep(0.28, 0.86, h0);
+            float foamMask = smoothstep(0.26, 0.58, dot(water1, vec3(0.33))) * crest;
+            float spec = pow(clamp(0.45 + grad1.y * 1.15 - grad1.x * 0.45, 0.0, 1.0), 4.0) * 0.26;
+            water1 += uSkyTint * (spec * 0.55 + foamMask * 0.18);
+            water1 *= (0.93 + 0.12 * h0);
+            col = mix(col, water1, z1);
+          }
+        } else if (clampedUv.y > 0.504 && clampedUv.y < 0.680) {
+          // Zone 2: Mid sunset horizon swells & sunlit shoreline swash
+          float z2Depth = clamp((clampedUv.y - 0.506) / 0.172, 0.0, 1.0);
+          float z2Swell = smoothstep(0.506, 0.520, clampedUv.y) * (1.0 - smoothstep(0.568, 0.596, clampedUv.y));
+          float z2Swash = smoothstep(0.564, 0.594, clampedUv.y) * (1.0 - smoothstep(0.646, 0.678, clampedUv.y));
+          float z2 = clamp(z2Swell + z2Swash, 0.0, 1.0);
+          if (z2 > 0.004) {
+            float persp2 = mix(4.2, 1.50, z2Depth);
+            vec2 dir2 = vec2(0.08, 0.996);
+            vec3 wg2 = oceanWaveGrad(clampedUv * vec2(1.6, 2.5), t * 1.12, dir2, persp2);
+            float h0 = wg2.x;
+            vec2 grad2 = wg2.yz;
+            float flowAmp = mix(0.006, 0.017, z2Depth) * z2;
+            vec2 flow2 = vec2(0.0016, flowAmp);
+            vec2 rip2 = vec2(grad2.x * 0.016, grad2.y * 0.0085) * z2;
+            vec3 sA = texture2D(uTex, clamp(clampedUv - flow2 * (p0 - 0.5) + rip2, 0.001, 0.999)).rgb;
+            vec3 sB = texture2D(uTex, clamp(clampedUv - flow2 * (p1 - 0.5) - rip2 * 0.65, 0.001, 0.999)).rgb;
+            vec3 water2 = mix(sA, sB, flowBlend);
+            float sunCol = exp(-pow((clampedUv.x - 0.175) / 0.145, 2.0));
+            float glintNoise = vnoise(vec2(clampedUv.x * 46.0 + sin(t * 0.7) * 1.2, clampedUv.y * 130.0 - t * 2.4));
+            float glint = pow(clamp(glintNoise * (0.65 + 0.55 * h0), 0.0, 1.0), 5.0) * sunCol * z2;
+            water2 = water2 * (0.94 + 0.11 * h0)
+                   + vec3(1.0, 0.87, 0.64) * glint * 0.54
+                   + uSkyTint * smoothstep(0.38, 0.90, h0) * z2Swell * 0.11;
+            col = mix(col, water2, z2);
+          }
+        } else if (clampedUv.y > 0.795 && clampedUv.y < 0.965) {
+          // Zone 3: Bottom twilight rocky beach surf
+          float baseLuma = dot(col, vec3(0.299, 0.587, 0.114));
+          float seaStack = smoothstep(0.70, 0.745, clampedUv.x) * (1.0 - smoothstep(0.805, 0.845, clampedUv.y));
+          float rockKeep = smoothstep(0.115, 0.255, baseLuma);
+          float z3 = smoothstep(0.798, 0.822, clampedUv.y)
+                   * (1.0 - smoothstep(0.932, 0.962, clampedUv.y))
+                   * (1.0 - seaStack)
+                   * rockKeep;
+          if (z3 > 0.004) {
+            float surge = sin(t * 0.95 - clampedUv.y * 18.0);
+            vec2 dir3 = vec2(0.14, 0.99);
+            vec3 wg3 = oceanWaveGrad(clampedUv * vec2(1.5, 2.1), t * 0.78, dir3, 1.75);
+            float h0 = wg3.x;
+            vec2 grad3 = wg3.yz;
+            vec2 flow3 = vec2(0.0045 * surge, 0.010) * z3;
+            vec2 rip3 = grad3 * vec2(0.011, 0.008) * z3;
+            vec3 sA = texture2D(uTex, clamp(clampedUv - flow3 * (p0 - 0.5) + rip3, 0.001, 0.999)).rgb;
+            vec3 sB = texture2D(uTex, clamp(clampedUv - flow3 * (p1 - 0.5) - rip3 * 0.6, 0.001, 0.999)).rgb;
+            vec3 water3 = mix(sA, sB, flowBlend);
+            float safeWeight = smoothstep(0.09, 0.22, dot(water3, vec3(0.299, 0.587, 0.114)));
+            water3 = mix(col, water3, safeWeight);
+            float foamPulse = smoothstep(0.15, 0.85, surge * 0.5 + 0.5) * smoothstep(0.26, 0.78, h0);
+            water3 += mix(uSkyTint, vec3(0.95, 0.82, 0.72), 0.45) * foamPulse * 0.12;
+            col = mix(col, water3, z3);
+          }
         }
 
         gl_FragColor = vec4(col, 1.0);
@@ -1055,7 +1073,19 @@
     let rafId = null;
     let lastTs = 0;
     let lastDrawTs = 0;
-    const FRAME_MS = 1000 / 36;
+    let renderedShiftY = 0;
+    let settleTimer = null;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const IDLE_FRAME_MS = 1000 / 28;
+
+    // Bind static vertex & shader pipeline state once instead of every frame.
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(uTex, 0);
 
     const SKY_TINTS = {
       pagi: [0.96, 0.90, 0.80],
@@ -1067,9 +1097,9 @@
     const resize = () => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.0);
-      canvas.width = Math.max(320, Math.round(vw * dpr));
-      canvas.height = Math.max(240, Math.round(vh * dpr));
+      const dpr = isCoarsePointer ? 0.48 : 0.62;
+      canvas.width = Math.max(300, Math.round(vw * dpr));
+      canvas.height = Math.max(200, Math.round(vh * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
@@ -1109,21 +1139,17 @@
       activeWorld === "laut" &&
       !document.hidden &&
       !reducedMotionQuery.matches &&
-      !userPausedMotion;
+      !userPausedMotion &&
+      !isGateCoveringScreen();
 
     const renderNow = () => {
       if (!texReady || activeWorld !== "laut") return;
+      renderedShiftY = panState.shiftY;
+      canvas.style.transform = "translate3d(0, 0, 0)";
       const sky = document.documentElement.getAttribute("data-sky") || "malam";
       const tint = SKY_TINTS[sky] || SKY_TINTS.malam;
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(uTex, 0);
       gl.uniform2f(uViewport, panState.vw, panState.vh);
-      gl.uniform4f(uPan, panState.offsetX, panState.shiftY, panState.drawW, panState.drawH);
+      gl.uniform4f(uPan, panState.offsetX, renderedShiftY, panState.drawW, panState.drawH);
       gl.uniform1f(uTime, simTime);
       gl.uniform3f(uSkyTint, tint[0], tint[1], tint[2]);
       gl.uniform1f(uMotion, reducedMotionQuery.matches ? 0.0 : 1.0);
@@ -1136,7 +1162,9 @@
       const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000);
       lastTs = ts;
       simTime += dt;
-      if (ts - lastDrawTs >= FRAME_MS) {
+      // During active scroll, let pure GPU translate3d track scroll at 60-120fps with zero WebGL stall;
+      // once scroll settles, WebGL seamlessly locks back onto the new pan offset and animates waves.
+      if (!isActivelyScrolling() && ts - lastDrawTs >= IDLE_FRAME_MS) {
         lastDrawTs = ts;
         renderNow();
       }
@@ -1180,6 +1208,17 @@
     return {
       isReady: () => texReady,
       renderNow,
+      onPanChanged() {
+        if (!texReady || activeWorld !== "laut") return;
+        // Track scroll instantaneously on GPU compositor (0 WebGL draw calls mid-scroll).
+        const deltaY = panState.shiftY - renderedShiftY;
+        canvas.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+        if (settleTimer) window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          settleTimer = null;
+          if (!isActivelyScrolling()) renderNow();
+        }, SCROLL_QUIET_MS + 20);
+      },
       setTime(nextSec) {
         if (rafId !== null) {
           window.cancelAnimationFrame(rafId);
@@ -1195,17 +1234,48 @@
     };
   }
 
-  // Realistic scroll-locked living city traffic motion (Perkotaan theme).
+  // Realistic scroll-locked living city traffic motion (Perkotaan theme, pre-baked glow sprites).
   function createWorldMotionRenderer(canvas) {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return null;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    let dpr = isCoarsePointer ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.0);
     let simTime = 4.0;
     let rafId = null;
     let lastTs = 0;
     let lastDrawTs = 0;
-    const FRAME_MS = 1000 / 30;
+    let panDirty = false;
+    let hasPainted = false;
+    const FRAME_MS = 1000 / 28;
+
+    const makeGlowSprite = (stops) => {
+      const c = document.createElement("canvas");
+      c.width = 48;
+      c.height = 48;
+      const gctx = c.getContext("2d");
+      if (gctx) {
+        const g = gctx.createRadialGradient(24, 24, 0, 24, 24, 24);
+        for (const [pos, col] of stops) g.addColorStop(pos, col);
+        gctx.fillStyle = g;
+        gctx.fillRect(0, 0, 48, 48);
+      }
+      return c;
+    };
+    const headBloomSprite = makeGlowSprite([
+      [0, "rgba(255, 246, 220, 0.72)"],
+      [0.45, "rgba(255, 224, 166, 0.22)"],
+      [1, "rgba(255, 224, 166, 0)"]
+    ]);
+    const tailBloomSprite = makeGlowSprite([
+      [0, "rgba(255, 72, 52, 0.74)"],
+      [0.45, "rgba(238, 38, 24, 0.22)"],
+      [1, "rgba(238, 38, 24, 0)"]
+    ]);
+    const beaconSprite = makeGlowSprite([
+      [0, "rgba(255, 72, 58, 0.90)"],
+      [1, "rgba(255, 72, 58, 0)"]
+    ]);
 
     const bayGlints = Array.from({ length: 28 }, (_, i) => {
       const f = (v) => v - Math.floor(v);
@@ -1292,7 +1362,7 @@
     const resize = () => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
-      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      dpr = isCoarsePointer ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.0);
       canvas.width = Math.max(320, Math.round(vw * dpr));
       canvas.height = Math.max(240, Math.round(vh * dpr));
     };
@@ -1318,36 +1388,18 @@
       const brakePulse = !isHead && Math.sin(simTime * 0.9 + car.brakePhase) > 0.72 ? 1.38 : 1.0;
 
       if (car.type === "micro") {
-        // Distant bridge & arterial traffic: twin crisp light points + soft trail + subtle halation
+        // Distant bridge & arterial traffic: pre-baked glow sprite + crisp trail + twin dots
         const glowR = 9 * s;
-        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
-        if (isHead) {
-          grad.addColorStop(0, "rgba(255, 244, 214, 0.72)");
-          grad.addColorStop(0.45, "rgba(255, 224, 168, 0.24)");
-          grad.addColorStop(1, "rgba(255, 224, 168, 0)");
-        } else {
-          grad.addColorStop(0, "rgba(255, 76, 56, 0.72)");
-          grad.addColorStop(0.45, "rgba(235, 42, 28, 0.24)");
-          grad.addColorStop(1, "rgba(235, 42, 28, 0)");
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, glowR, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(isHead ? headBloomSprite : tailBloomSprite, -glowR, -glowR, glowR * 2, glowR * 2);
 
-        // Subtle motion streak behind vehicle
         const trailLen = (isHead ? 18 : 22) * s;
-        const tGrad = ctx.createLinearGradient(-trailLen, 0, 2 * s, 0);
-        tGrad.addColorStop(0, isHead ? "rgba(255, 232, 188, 0)" : "rgba(255, 62, 42, 0)");
-        tGrad.addColorStop(1, isHead ? "rgba(255, 244, 218, 0.52)" : "rgba(255, 86, 62, 0.56)");
-        ctx.strokeStyle = tGrad;
-        ctx.lineWidth = Math.max(1.1, 2.6 * s);
+        ctx.strokeStyle = isHead ? "rgba(255, 240, 208, 0.36)" : "rgba(255, 78, 56, 0.40)";
+        ctx.lineWidth = Math.max(1.1, 2.4 * s);
         ctx.beginPath();
         ctx.moveTo(-trailLen, 0);
         ctx.lineTo(2 * s, 0);
         ctx.stroke();
 
-        // Twin light dots
         ctx.fillStyle = isHead ? "#fff7e2" : "#ff6854";
         const r = Math.max(0.9, 1.5 * s);
         ctx.beginPath();
@@ -1358,34 +1410,24 @@
         return;
       }
 
-      // 1) Forward headlight beam cone illuminating dark highway asphalt (for oncoming / hero cars)
+      // 1) Forward headlight beam cone or red taillight wake (flat alpha polygon, zero gradient allocation)
       if (isHead) {
-        const beamLen = (car.type === "hero" ? 68 : 44) * s;
-        const beamGrad = ctx.createLinearGradient(bodyLen * 0.42, 0, bodyLen * 0.42 + beamLen, 0);
-        const warmTint = car.warmth > 0.5 ? "255, 242, 206" : "242, 247, 255";
-        beamGrad.addColorStop(0, `rgba(${warmTint}, ${car.type === "hero" ? 0.34 : 0.24})`);
-        beamGrad.addColorStop(0.42, `rgba(${warmTint}, ${car.type === "hero" ? 0.14 : 0.09})`);
-        beamGrad.addColorStop(1, `rgba(${warmTint}, 0)`);
-        ctx.fillStyle = beamGrad;
+        const beamLen = (car.type === "hero" ? 64 : 42) * s;
+        ctx.fillStyle = car.warmth > 0.5 ? "rgba(255, 242, 206, 0.16)" : "rgba(242, 247, 255, 0.14)";
         ctx.beginPath();
         ctx.moveTo(bodyLen * 0.44, -lampSpread * 1.15);
-        ctx.lineTo(bodyLen * 0.44 + beamLen, -bodyWid * 1.65);
-        ctx.lineTo(bodyLen * 0.44 + beamLen, bodyWid * 1.65);
+        ctx.lineTo(bodyLen * 0.44 + beamLen, -bodyWid * 1.55);
+        ctx.lineTo(bodyLen * 0.44 + beamLen, bodyWid * 1.55);
         ctx.lineTo(bodyLen * 0.44, lampSpread * 1.15);
         ctx.closePath();
         ctx.fill();
       } else {
-        // Outgoing cars: soft crimson asphalt light wake behind twin taillights
-        const wakeLen = (car.type === "hero" ? 44 : 32) * s;
-        const wakeGrad = ctx.createLinearGradient(-bodyLen * 0.48, 0, -bodyLen * 0.48 - wakeLen, 0);
-        wakeGrad.addColorStop(0, `rgba(255, 58, 38, ${(0.34 * brakePulse).toFixed(3)})`);
-        wakeGrad.addColorStop(0.5, `rgba(230, 38, 26, ${(0.12 * brakePulse).toFixed(3)})`);
-        wakeGrad.addColorStop(1, "rgba(230, 38, 26, 0)");
-        ctx.fillStyle = wakeGrad;
+        const wakeLen = (car.type === "hero" ? 40 : 28) * s;
+        ctx.fillStyle = `rgba(255, 52, 34, ${(0.17 * brakePulse).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(-bodyLen * 0.48, -lampSpread * 1.25);
-        ctx.lineTo(-bodyLen * 0.48 - wakeLen, -bodyWid * 1.15);
-        ctx.lineTo(-bodyLen * 0.48 - wakeLen, bodyWid * 1.15);
+        ctx.lineTo(-bodyLen * 0.48 - wakeLen, -bodyWid * 1.10);
+        ctx.lineTo(-bodyLen * 0.48 - wakeLen, bodyWid * 1.10);
         ctx.lineTo(-bodyLen * 0.48, lampSpread * 1.25);
         ctx.closePath();
         ctx.fill();
@@ -1440,23 +1482,10 @@
       ctx.arc(tailX, lampSpread, tailR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Soft lamp bloom strictly around primary facing lamps
+      // Pre-baked lamp bloom sprite strictly around primary facing lamps
       const primaryX = isHead ? headX : tailX;
       const bloomR = (isHead ? 10 : 10 * brakePulse) * s;
-      const bloom = ctx.createRadialGradient(primaryX, 0, 0, primaryX, 0, bloomR);
-      if (isHead) {
-        bloom.addColorStop(0, "rgba(255, 246, 220, 0.62)");
-        bloom.addColorStop(0.5, "rgba(255, 224, 166, 0.16)");
-        bloom.addColorStop(1, "rgba(255, 224, 166, 0)");
-      } else {
-        bloom.addColorStop(0, `rgba(255, 72, 52, ${(0.64 * brakePulse).toFixed(3)})`);
-        bloom.addColorStop(0.5, `rgba(238, 38, 24, ${(0.18 * brakePulse).toFixed(3)})`);
-        bloom.addColorStop(1, "rgba(238, 38, 24, 0)");
-      }
-      ctx.fillStyle = bloom;
-      ctx.beginPath();
-      ctx.arc(primaryX, 0, bloomR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(isHead ? headBloomSprite : tailBloomSprite, primaryX - bloomR, -bloomR, bloomR * 2, bloomR * 2);
 
       ctx.restore();
     };
@@ -1509,14 +1538,10 @@
           const x = mapX(bx);
           const y = mapY(by);
           const r = 6.5 * u;
-          const bg = ctx.createRadialGradient(x, y, 0, x, y, r);
-          bg.addColorStop(0, `rgba(255, 72, 58, ${(glow * 0.85).toFixed(3)})`);
-          bg.addColorStop(1, "rgba(255, 72, 58, 0)");
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = glow;
+          ctx.drawImage(beaconSprite, x - r, y - r, r * 2, r * 2);
         }
+        ctx.globalAlpha = 1;
       }
 
       // 2) Lower underpass street cars (clipped strictly underneath the concrete flyover bridge!)
@@ -1554,16 +1579,24 @@
     };
 
     const drawFrame = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (activeWorld === "perkotaan") {
-        drawCityMotion();
+      panDirty = false;
+      if (activeWorld !== "perkotaan") {
+        if (hasPainted) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hasPainted = false;
+        }
+        return;
       }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawCityMotion();
+      hasPainted = true;
     };
 
     const shouldAnimate = () =>
       !document.hidden &&
       !reducedMotionQuery.matches &&
       !userPausedMotion &&
+      !isGateCoveringScreen() &&
       activeWorld === "perkotaan";
 
     const loop = (ts) => {
@@ -1572,7 +1605,7 @@
       const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000);
       lastTs = ts;
       simTime += dt;
-      if (ts - lastDrawTs >= FRAME_MS) {
+      if (panDirty || ts - lastDrawTs >= FRAME_MS) {
         lastDrawTs = ts;
         drawFrame();
       }
@@ -1617,6 +1650,14 @@
       renderNow() {
         drawFrame();
       },
+      onPanChanged() {
+        if (activeWorld !== "perkotaan") return;
+        if (rafId !== null) {
+          panDirty = true;
+        } else {
+          drawFrame();
+        }
+      },
       setTime(nextSec) {
         if (rafId !== null) {
           window.cancelAnimationFrame(rafId);
@@ -1632,7 +1673,7 @@
     };
   }
 
-  // Continuous seamless scroll-linked vertical pan across one unbroken panorama.
+  // Continuous seamless scroll-linked vertical pan (zero layout reads during scroll, immune to mobile address-bar jitter).
   function initMountainParallax() {
     const worldPan = document.getElementById("world-photo-pan");
     if (!worldPan) return;
@@ -1640,10 +1681,16 @@
     const IMG_W = 1920;
     const IMG_H = 2760;
     const IMAGE_ASPECT = IMG_H / IMG_W;
+    let lastPanW = 0;
+    let lastPanH = 0;
+    let cachedMaxPan = 0;
 
-    const syncPanDimensions = () => {
+    const syncPanDimensions = (force = false) => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
+      if (!force && vw === lastPanW && Math.abs(vh - lastPanH) < 180) return;
+      lastPanW = vw;
+      lastPanH = vh;
       let panHeight;
       if (vw >= vh) {
         panHeight = Math.max(Math.round(vh * 2.25), Math.round(vw * IMAGE_ASPECT));
@@ -1658,32 +1705,32 @@
       panState.drawW = IMG_W * coverScale;
       panState.drawH = IMG_H * coverScale;
       panState.offsetX = (vw - panState.drawW) * 0.5;
+      cachedMaxPan = Math.max(panHeight - vh, 0);
+      refreshCachedMaxScroll();
     };
 
-    const update = (scrollY) => {
-      const vh = Math.max(window.innerHeight, 1);
-      const maxScroll = Math.max(document.documentElement.scrollHeight - vh, 1);
-      const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-      const maxPan = Math.max(panState.panHeight - vh, 0);
-      const shiftY = -progress * maxPan;
+    const updateImmediate = (scrollY) => {
+      const progress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
+      const shiftY = -progress * cachedMaxPan;
       panState.shiftY = shiftY;
       worldPan.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
-      if (oceanRenderer) oceanRenderer.renderNow();
-      if (worldMotionRenderer) worldMotionRenderer.renderNow();
+      if (oceanRenderer) oceanRenderer.onPanChanged();
+      if (worldMotionRenderer) worldMotionRenderer.onPanChanged();
     };
 
-    syncPanDimensions();
+    syncPanDimensions(true);
     window.addEventListener("resize", () => {
-      syncPanDimensions();
-      update(window.scrollY);
+      const prevH = panState.panHeight;
+      syncPanDimensions(false);
+      if (panState.panHeight !== prevH) updateImmediate(window.scrollY);
     }, { passive: true });
     window.addEventListener("load", () => {
-      syncPanDimensions();
-      update(window.scrollY);
+      refreshCachedMaxScroll();
+      updateImmediate(window.scrollY);
     }, { passive: true });
 
-    scrollSubscribers.add(update);
-    update(window.scrollY);
+    immediateScrollSubscribers.add(updateImmediate);
+    updateImmediate(window.scrollY);
   }
 
   // Pause/resume control for continuous atmosphere, waves, traffic & typewriter motion (>5s).
@@ -1758,6 +1805,9 @@
     themeGate.classList.add("is-leaving");
     themeGate.classList.remove("is-visible");
     document.body.classList.remove("is-theme-gate-open");
+    if (skyRenderer) skyRenderer.syncPlayback();
+    if (oceanRenderer) oceanRenderer.syncPlayback();
+    if (worldMotionRenderer) worldMotionRenderer.syncPlayback();
     const delay = reducedMotionQuery.matches ? 40 : 340;
     if (themeGateCloseTimer) window.clearTimeout(themeGateCloseTimer);
     themeGateCloseTimer = window.setTimeout(() => {
@@ -1880,6 +1930,9 @@
       lanyardGate.classList.remove("is-cutting", "is-revealing");
       lanyardGate.hidden = false;
       document.body.classList.add("is-lanyard-locked");
+      if (skyRenderer) skyRenderer.syncPlayback();
+      if (oceanRenderer) oceanRenderer.syncPlayback();
+      if (worldMotionRenderer) worldMotionRenderer.syncPlayback();
 
       if (lanyardStage && !reducedMotionQuery.matches) {
         lanyardStage.style.animation = "none";
@@ -1939,7 +1992,12 @@
 
     syncMotionButton();
     syncThemeGateCards();
-    if (skyRenderer) skyRenderer.redraw();
+    const panEl = document.getElementById("world-photo-pan");
+    if (panEl) panEl.style.transform = `translate3d(0, ${panState.shiftY.toFixed(1)}px, 0)`;
+    if (skyRenderer) {
+      skyRenderer.redraw();
+      skyRenderer.syncPlayback();
+    }
     if (oceanRenderer) oceanRenderer.syncPlayback();
     if (worldMotionRenderer) worldMotionRenderer.syncPlayback();
   };
