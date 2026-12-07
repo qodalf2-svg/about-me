@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#BEE0FA" />
+<title>Farhat Store — Fast, Safe &amp; Trusted Digital Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #BEE0FA;
+    --bg-deep: #A4D0F6;
+    --bg-wave-1: #A2CFF6;
+    --bg-wave-2: #87BFF2;
+    --navy: #14263E;
+    --navy-soft: #223D61;
+    --denim: #2464AD;
+    --denim-hover: #1E5493;
+    --sky: #8AC2F4;
+    --sky-pale: #DFF0FD;
+    --surface: #FFFFFF;
+    --surface-sub: #F2F8FE;
+    --ink: #14263E;
+    --muted: #355476;
+    --line: #C7DDF2;
+    --line-strong: #A6C8E8;
+    --live: #16A34A;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================
+     OUTER VIEWPORT SHELL (Mobile Full-Bleed / Desktop Frame)
+     ========================================================= */
+  .viewport-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    height: 100svh;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .viewport-shell {
+      background: #A9D4F7;
+      padding: 18px 72px;
+    }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .stage {
+      width: min(460px, 100%);
+      height: min(860px, calc(100dvh - 36px));
+      border-radius: 30px;
+      border: 1.5px solid rgba(20, 38, 62, 0.14);
+      box-shadow: 0 26px 64px rgba(20, 38, 62, 0.22);
+    }
+  }
+
+  /* Desktop outer prev/next arrows */
+  .desk-arrow {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .desk-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 1.5px solid #2A466B;
+      box-shadow: 0 10px 24px rgba(20, 38, 62, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      transition: transform 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+    }
+    .desk-arrow:hover:not(:disabled) {
+      background: var(--denim);
+      transform: translateY(-50%) scale(1.05);
+    }
+    .desk-arrow:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.96);
+    }
+    .desk-arrow:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+    .desk-arrow.prev { left: max(16px, calc(50% - 294px)); }
+    .desk-arrow.next { right: max(16px, calc(50% - 294px)); }
+  }
+
+  /* Matte Ocean Background Layers (Zero AI Blur/Gradients) */
+  .bg-deco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-top-fold {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 132px;
+  }
+  .bg-bottom-waves {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 170px;
+  }
+  .bg-guide {
+    position: absolute;
+    top: 86px;
+    bottom: 84px;
+    width: 1px;
+    background: rgba(20, 38, 62, 0.08);
+  }
+  .bg-guide.left { left: 12px; }
+  .bg-guide.right { right: 12px; }
+
+  .bg-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .bg-ring.outline { border: 1.5px solid rgba(20, 74, 140, 0.2); }
+  .bg-ring.fill { background: rgba(255, 255, 255, 0.36); }
+
+  /* =========================================================
+     TOP STORY SEGMENT BAR + MASTHEAD
+     ========================================================= */
+  .story-hud {
+    position: relative;
+    z-index: 20;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .story-segments {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    width: 100%;
+  }
+
+  .story-seg {
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.6);
+    border: none;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
+  .story-seg::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
+  .story-seg-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: var(--navy);
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .story-seg.done .story-seg-fill,
+  .story-seg.active .story-seg-fill {
+    width: 100%;
+  }
+  .story-seg.active .story-seg-fill {
+    background: var(--denim);
+  }
+
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    padding: 0;
+  }
+  .brand-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--navy);
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .brand-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .brand-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    line-height: 1.08;
+  }
+  .brand-handle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--live);
+    flex-shrink: 0;
+  }
+  .live-dot.closed {
+    background: #D97706;
+  }
+
+  /* =========================================================
+     HORIZONTAL SWIPE TRACK
+     ========================================================= */
+  .track {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    user-select: none;
+  }
+
+  .slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    padding: 4px 18px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide::-webkit-scrollbar { display: none; }
+
+  .slide-inner {
+    margin: auto 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Entrance Animation Choreography */
+  .anim {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .anim[data-dir="scale"] { transform: scale(0.95) translateY(8px); }
+  .anim[data-dir="left"] { transform: translateX(-16px); }
+  .anim[data-dir="right"] { transform: translateX(16px); }
+
+  .slide.is-active .anim {
+    opacity: 1;
+    transform: none;
+  }
+  .slide.is-active .s1-polaroid.anim {
+    transform: rotate(2deg);
+  }
+
+  .anim[data-d="1"] { transition-delay: 0.04s; }
+  .anim[data-d="2"] { transition-delay: 0.10s; }
+  .anim[data-d="3"] { transition-delay: 0.16s; }
+  .anim[data-d="4"] { transition-delay: 0.22s; }
+  .anim[data-d="5"] { transition-delay: 0.28s; }
+  .anim[data-d="6"] { transition-delay: 0.34s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .track { scroll-behavior: auto; }
+  }
+
+  /* Shared Editorial Section Header */
+  .sec-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .sec-kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-bar {
+    width: 24px;
+    height: 3.5px;
+    border-radius: 99px;
+    background: var(--denim);
+  }
+  .sec-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--denim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sec-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(28px, 7.6vw, 34px);
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .sec-sub {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  /* Interactive card hover/press feedback */
+  .tap-card {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .tap-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--denim);
+  }
+  .tap-card:active {
+    transform: scale(0.985);
+  }
+
+  /* =========================================================
+     SLIDE 1: EDITORIAL COVER + HOURS + 5 SERVICES
+     ========================================================= */
+  .s1-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .s1-hero-card {
+    position: relative;
+    padding: 20px 18px;
+    border-radius: 22px;
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 12px 26px rgba(20, 38, 62, 0.16);
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .card-arc {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 1.5px solid rgba(150, 199, 244, 0.14);
+  }
+  .s1-arc-1 { width: 220px; height: 220px; top: -95px; right: -55px; }
+  .s1-arc-2 { width: 150px; height: 150px; top: -60px; right: -20px; border-color: rgba(150, 199, 244, 0.09); }
+
+  .s1-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s1-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(32px, 9vw, 40px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: #FFFFFF;
+  }
+  .s1-title span {
+    display: block;
+    color: var(--sky);
+  }
+  .s1-tagline {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #D2E5F8;
+    line-height: 1.35;
+  }
+  .s1-wa-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .s1-wa-chip:hover { background: var(--sky-pale); transform: translateY(-1px); }
+
+  .s1-polaroid {
+    position: relative;
+    z-index: 2;
+    background: #FFFFFF;
+    padding: 7px 7px 11px;
+    border-radius: 15px;
+    box-shadow: 0 12px 24px rgba(7, 17, 32, 0.28);
+  }
+  .s1-polaroid-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--sky-pale);
+  }
+  .s1-polaroid-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .s1-polaroid-cap {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+  }
+
+  .s1-card {
+    padding: 14px 15px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 6px 16px rgba(20, 38, 62, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bento-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--denim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .bento-meta {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .hours-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .hours-cell {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hours-day {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .hours-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+  }
+
+  .srv-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .srv-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    border: 1.5px solid var(--line);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .srv-item:hover {
+    border-color: var(--denim);
+    background: var(--sky-pale);
+    transform: translateY(-1px);
+  }
+  .srv-item.span-3 { grid-column: span 3; }
+  .srv-item.span-2 { grid-column: span 2; }
+  .srv-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+  .srv-arrow {
+    color: var(--denim);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy-soft);
+    padding-top: 2px;
+    opacity: 0.85;
+    transition: opacity 0.3s ease;
+  }
+  .swipe-hint.hidden { opacity: 0; pointer-events: none; }
+
+  /* =========================================================
+     SLIDE 2: TOPUP ALL GAME
+     ========================================================= */
+  .s2-featured-row {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .s2-hero-tile {
+    padding: 16px 15px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 114px;
+    text-decoration: none;
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .s2-hero-tile:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .s2-hero-dark {
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px rgba(20, 38, 62, 0.16);
+  }
+  .s2-hero-blue {
+    background: var(--denim);
+    border: 1.5px solid #3C7EC7;
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px rgba(42, 107, 179, 0.16);
+  }
+  .s2-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .s2-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .s2-hero-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-top: 12px;
+  }
+  .s2-hero-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.86);
+    margin-top: 3px;
+  }
+
+  .s2-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .s2-card {
+    padding: 15px 13px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 5px 14px rgba(20, 38, 62, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+  }
+  .s2-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .s2-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  .s2-footer-bar {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 15px;
+    background: var(--navy);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(20, 38, 62, 0.16);
+    transition: transform 0.15s ease;
+  }
+  .s2-footer-bar:hover { transform: translateY(-1px); }
+  .s2-footer-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .s2-footer-arrow {
+    flex-shrink: 0;
+    color: var(--sky);
+    display: flex;
+    align-items: center;
+  }
+
+  /* =========================================================
+     SLIDE 3: KEBUTUHAN MLBB (7 ITEMS)
+     ========================================================= */
+  .s3-spotlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .s3-spot {
+    padding: 15px 14px;
+    border-radius: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-decoration: none;
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .s3-spot:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .s3-spot-navy {
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+  }
+  .s3-spot-sky {
+    background: var(--denim);
+    border: 1.5px solid #3C7EC7;
+    color: #FFFFFF;
+  }
+  .s3-spot-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--sky);
+  }
+  .s3-spot-sky .s3-spot-tag { color: #D7ECFF; }
+  .s3-spot-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .s3-spot-desc {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .s3-catalog {
+    background: var(--surface);
+    border-radius: 19px;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 6px 18px rgba(20, 38, 62, 0.05);
+    padding: 4px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 2px;
+    border-bottom: 1px solid #E6EFF8;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
+  }
+  .s3-row:last-child { border-bottom: none; }
+  .s3-row:hover .s3-row-title { color: var(--denim); }
+  .s3-row-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+  }
+  .s3-row-idx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--denim);
+    opacity: 0.72;
+    flex-shrink: 0;
+  }
+  .s3-row-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.18;
+    transition: color 0.15s ease;
+  }
+  .s3-row-desc {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .s3-row-arrow {
+    color: var(--muted);
+    opacity: 0.6;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  .s3-row:hover .s3-row-arrow {
+    color: var(--denim);
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  /* =========================================================
+     SLIDE 4: LAYANAN ROBUX
+     ========================================================= */
+  .s4-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 34px;
+  }
+  .s4-rail {
+    position: absolute;
+    left: 12px;
+    top: 26px;
+    bottom: 26px;
+    width: 3px;
+    border-radius: 99px;
+    background: #9CC5EC;
+  }
+  .s4-item { position: relative; }
+  .s4-node {
+    position: absolute;
+    left: -34px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2.5px solid var(--denim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .s4-node.dark {
+    background: var(--navy);
+    border-color: var(--sky);
+    color: #FFFFFF;
+  }
+
+  .s4-card {
+    padding: 16px 17px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.16s ease;
+  }
+  .s4-card:hover { transform: translateY(-2px); }
+  .s4-card-white {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 6px 16px rgba(20, 38, 62, 0.05);
+  }
+  .s4-card-navy {
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px rgba(20, 38, 62, 0.16);
+  }
+  .s4-card-ice {
+    background: var(--sky-pale);
+    border: 1.5px solid #B6D5F2;
+    box-shadow: 0 6px 16px rgba(20, 38, 62, 0.05);
+  }
+  .s4-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s4-card-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+  }
+  .s4-card-navy .s4-card-title { color: #FFFFFF; }
+  .s4-card-arrow {
+    color: var(--denim);
+    opacity: 0.65;
+    flex-shrink: 0;
+  }
+  .s4-card-navy .s4-card-arrow { color: var(--sky); opacity: 0.85; }
+
+  .s4-points {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .s4-point {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .s4-card-navy .s4-point { color: #D4E6F8; }
+  .s4-bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--denim);
+    flex-shrink: 0;
+  }
+  .s4-card-navy .s4-bullet { background: var(--sky); }
+
+  /* =========================================================
+     SLIDE 5: APLIKASI PREMIUM
+     ========================================================= */
+  .s5-showcase {
+    position: relative;
+    padding: 22px 20px;
+    border-radius: 22px;
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(20, 38, 62, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 12px;
+  }
+  .s5-arc-1 { width: 230px; height: 230px; right: -80px; top: -90px; }
+  .s5-arc-2 { width: 160px; height: 160px; right: -45px; top: -55px; border-color: rgba(150, 199, 244, 0.09); }
+
+  .s5-metric-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .s5-big-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(58px, 16vw, 72px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: #FFFFFF;
+  }
+  .s5-garansi-word {
+    font-family: 'Outfit', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--sky);
+    line-height: 1.05;
+  }
+  .s5-garansi-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: #D9EBFC;
+    line-height: 1.3;
+    margin-top: 3px;
+  }
+  .s5-divider {
+    position: relative;
+    z-index: 2;
+    height: 1px;
+    background: #284264;
+  }
+  .s5-body-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .s5-headline {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+  }
+  .s5-desc {
+    font-size: 13px;
+    font-weight: 500;
+    color: #CFE3F7;
+    line-height: 1.45;
+  }
+  .s5-cta {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--denim);
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+  }
+  .s5-cta:hover { background: #2D75C9; }
+
+  .s5-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .s5-tile {
+    padding: 13px 11px;
+    border-radius: 15px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 5px 14px rgba(20, 38, 62, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .s5-tile-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--denim);
+    text-transform: uppercase;
+  }
+  .s5-tile-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  /* =========================================================
+     SLIDE 6: METODE PEMBAYARAN + COPY + JADWAL BUKA
+     ========================================================= */
+  .s6-wallets {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .wallet-pass {
+    position: relative;
+    overflow: hidden;
+    padding: 15px 16px 15px 20px;
+    border-radius: 17px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 5px 14px rgba(20, 38, 62, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .wallet-pass::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--denim);
+  }
+  .wallet-pass.wp-dana::before { background: #118EEA; }
+  .wallet-pass.wp-gopay::before { background: #00A5CF; }
+  .wallet-pass.wp-spay::before { background: #EE4D2D; }
+  .wallet-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .wallet-brand-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .wallet-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.05;
+  }
+  .wallet-holder {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .wallet-num-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .wallet-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--denim);
+    letter-spacing: 0.02em;
+  }
+
+  .wallet-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .copy-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    border: 1.5px solid var(--line-strong);
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .copy-btn:hover {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+  .copy-btn.copied {
+    background: #16A34A;
+    color: #FFFFFF;
+    border-color: #16A34A;
+  }
+
+  .s6-hours-dash {
+    padding: 16px 17px;
+    border-radius: 18px;
+    background: var(--navy);
+    border: 1.5px solid #243D5E;
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px rgba(20, 38, 62, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .s6-dash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-dash-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  .s6-dash-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sky);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .s6-dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .s6-dash-sep {
+    height: 38px;
+    background: #284264;
+  }
+  .s6-day-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--sky);
+    margin-bottom: 2px;
+  }
+  .s6-time-val {
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  /* =========================================================
+     SLIDE 7: BOARDING-PASS MEMBERSHIP QR TICKET
+     ========================================================= */
+  .s7-ticket {
+    width: 100%;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: 0 14px 32px rgba(20, 38, 62, 0.14);
+    overflow: hidden;
+    border: 1.5px solid var(--line-strong);
+  }
+  .s7-top {
+    position: relative;
+    padding: 18px 18px;
+    background: var(--navy);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+  }
+  .s7-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 2.5px solid #FFFFFF;
+    flex-shrink: 0;
+    background: #FFFFFF;
+  }
+  .s7-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .s7-top-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .s7-pass-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--sky);
+    letter-spacing: 0.08em;
+  }
+  .s7-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  .s7-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #D2E5F8;
+  }
+
+  .s7-perf {
+    position: relative;
+    height: 22px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .s7-perf-line {
+    width: 100%;
+    border-top: 2px dashed #C7DAEC;
+  }
+  .s7-notch {
+    position: absolute;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    transform: translateY(-50%);
+    border: 1.5px solid var(--line-strong);
+  }
+  .s7-notch.left { left: -13px; }
+  .s7-notch.right { right: -13px; }
+
+  .s7-qr-body {
+    padding: 6px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 9px;
+  }
+  .s7-qr-btn {
+    position: relative;
+    width: min(210px, 56vw);
+    aspect-ratio: 1 / 1;
+    padding: 13px;
+    border-radius: 18px;
+    background: var(--surface-sub);
+    border: 1.5px solid #C6DDF2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .s7-qr-btn:hover { transform: scale(1.02); border-color: var(--denim); }
+  .s7-qr-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 6px;
+  }
+  .corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--denim);
+    border-style: solid;
+    border-width: 0;
+  }
+  .c-tl { top: 6px; left: 6px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+  .c-tr { top: 6px; right: 6px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+  .c-bl { bottom: 6px; left: 6px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+  .c-br { bottom: 6px; right: 6px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+
+  .s7-qr-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .s7-qr-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: -4px;
+  }
+  .s7-qr-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .s7-mini-btn {
+    padding: 7px 12px;
+    border-radius: 9px;
+    background: var(--sky-pale);
+    border: 1px solid var(--line-strong);
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .s7-mini-btn:hover { background: #CBE5FB; }
+
+  .s7-bottom-strip {
+    padding: 15px 18px;
+    background: var(--denim);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .s7-bottom-strip:hover { background: var(--denim-hover); }
+  .s7-wa-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #D2E9FF;
+    letter-spacing: 0.06em;
+  }
+  .s7-wa-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.02em;
+  }
+  .s7-hours-mini {
+    text-align: right;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.94);
+    line-height: 1.4;
+  }
+
+  /* =========================================================
+     BOTTOM MATTE NAVY NAVIGATION DOCK
+     ========================================================= */
+  .nav-dock-wrap {
+    position: relative;
+    z-index: 20;
+    padding: 6px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
+  }
+  .nav-dock {
+    height: 58px;
+    padding: 0 10px 0 12px;
+    border-radius: 17px;
+    background: var(--navy);
+    border: 1.5px solid #264063;
+    box-shadow: 0 10px 24px rgba(20, 38, 62, 0.2);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dock-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dock-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: #1E3657;
+    border: 1px solid #30507B;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+  }
+  .dock-btn:hover:not(:disabled) { background: var(--denim); }
+  .dock-btn:active:not(:disabled) { transform: scale(0.94); }
+  .dock-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dock-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    padding-left: 4px;
+  }
+  .dock-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sky);
+    line-height: 1.1;
+  }
+  .dock-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock-wa-btn {
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: var(--denim);
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .dock-wa-btn:hover { background: #2D75C9; }
+  .dock-wa-btn:active { transform: scale(0.96); }
+
+  /* =========================================================
+     TOAST + QR ZOOM MODAL
+     ========================================================= */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 92px;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--navy);
+    color: #FFFFFF;
+    border: 1.5px solid var(--sky);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(20, 38, 62, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 90;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .qr-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 38, 62, 0.72);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .qr-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .qr-modal-box {
+    width: min(340px, 100%);
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 20px;
+    border: 2px solid var(--line-strong);
+    box-shadow: 0 24px 56px rgba(10, 22, 38, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .qr-modal-box img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    image-rendering: pixelated;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    padding: 10px;
+    background: #FFFFFF;
+  }
+  .qr-modal-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .qr-modal-close {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    border: none;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="viewport-shell">
+  <!-- Desktop Side Arrows -->
+  <button class="desk-arrow prev" id="deskPrev" type="button" aria-label="Slide sebelumnya">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button class="desk-arrow next" id="deskNext" type="button" aria-label="Slide berikutnya">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <main class="stage" aria-label="Katalog Slide Farhat Store">
+    <!-- Matte Ocean Background Layer -->
+    <div class="bg-deco" aria-hidden="true">
+      <svg class="bg-top-fold" viewBox="0 0 460 132" preserveAspectRatio="none">
+        <path d="M0,0 L460,0 L460,96 Q230,126 0,88 Z" fill="#A4D0F6" />
+      </svg>
+      <svg class="bg-bottom-waves" viewBox="0 0 460 170" preserveAspectRatio="none">
+        <path d="M0,58 Q115,32 230,54 T460,46 L460,170 L0,170 Z" fill="#A2CFF6" />
+        <path d="M0,98 Q130,78 250,96 T460,88 L460,170 L0,170 Z" fill="#87BFF2" />
+      </svg>
+      <div class="bg-guide left"></div>
+      <div class="bg-guide right"></div>
+      <div class="bg-ring outline" style="width:14px;height:14px;top:16%;left:7%;"></div>
+      <div class="bg-ring fill" style="width:10px;height:10px;top:24%;right:9%;"></div>
+      <div class="bg-ring outline" style="width:18px;height:18px;bottom:22%;left:10%;"></div>
+      <div class="bg-ring fill" style="width:12px;height:12px;bottom:30%;right:8%;"></div>
+    </div>
+
+    <!-- TOP STORY HUD -->
+    <header class="story-hud">
+      <div class="story-segments" id="storySegments" role="tablist" aria-label="Navigasi slide">
+        <button class="story-seg active" data-index="0" role="tab" aria-selected="true" aria-label="Slide 1: Farhat Store"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="1" role="tab" aria-selected="false" aria-label="Slide 2: Topup All Game"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="2" role="tab" aria-selected="false" aria-label="Slide 3: Kebutuhan MLBB"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="3" role="tab" aria-selected="false" aria-label="Slide 4: Layanan Robux"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="4" role="tab" aria-selected="false" aria-label="Slide 5: Aplikasi Premium"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="5" role="tab" aria-selected="false" aria-label="Slide 6: Payment dan Jadwal"><span class="story-seg-fill"></span></button>
+        <button class="story-seg" data-index="6" role="tab" aria-selected="false" aria-label="Slide 7: Join dan Order"><span class="story-seg-fill"></span></button>
+      </div>
+      <div class="masthead">
+        <button class="brand-lockup" type="button" data-goto="0" aria-label="Kembali ke halaman awal Farhat Store">
+          <div class="brand-thumb"><img src="assets/logo-web.jpg" alt="Logo Farhat Store" /></div>
+          <div>
+            <div class="brand-name">Farhat Store</div>
+            <div class="brand-handle">fast, safe &amp; trusted store</div>
+          </div>
+        </button>
+        <div class="status-chip" id="statusChip">
+          <span class="live-dot" id="statusDot"></span>
+          <span id="statusText">OPEN DAILY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- HORIZONTAL SWIPEABLE SLIDE TRACK -->
+    <div class="track" id="track">
+      <!-- SLIDE 1: INTRO + JADWAL + 5 LAYANAN -->
+      <section class="slide is-active" data-slide="0" data-label="Farhat Store">
+        <div class="slide-inner">
+          <div class="s1-wrap">
+            <div class="s1-hero-card anim" data-dir="scale" data-d="1">
+              <div class="card-arc s1-arc-1"></div>
+              <div class="card-arc s1-arc-2"></div>
+              <div class="s1-copy">
+                <h1 class="s1-title">Farhat<span>Store</span></h1>
+                <p class="s1-tagline">Fast, safe &amp; trusted topup, Robux, dan aplikasi premium.</p>
+                <a class="s1-wa-chip" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20tanya%20order%20ya!" target="_blank" rel="noopener">
+                  <span>WA 081266279013</span>
+                </a>
+              </div>
+              <div class="s1-polaroid anim" data-dir="right" data-d="2">
+                <div class="s1-polaroid-img">
+                  <img src="assets/logo-web.jpg" alt="Farhat Store Mascot" />
+                </div>
+                <div class="s1-polaroid-cap">
+                  <span>FARHAT.ID</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s1-card anim" data-d="3">
+              <div class="card-bar-head">
+                <span class="bento-eyebrow">Jadwal Buka</span>
+                <span class="bento-meta">WIB · Tiap Hari</span>
+              </div>
+              <div class="hours-grid-2">
+                <div class="hours-cell">
+                  <span class="hours-day">Senin – Jumat</span>
+                  <span class="hours-time">10.15 – 00.00</span>
+                </div>
+                <div class="hours-cell">
+                  <span class="hours-day">Sabtu – Minggu</span>
+                  <span class="hours-time">07.00 – 00.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s1-card anim" data-d="4">
+              <div class="card-bar-head">
+                <span class="bento-eyebrow">Layanan Utama</span>
+                <span class="bento-meta">Tap untuk lihat</span>
+              </div>
+              <div class="srv-grid">
+                <button class="srv-item span-3" type="button" data-goto="1"><span class="srv-name">Topup All Game</span><span class="srv-arrow">›</span></button>
+                <button class="srv-item span-3" type="button" data-goto="2"><span class="srv-name">Joki Skin Event</span><span class="srv-arrow">›</span></button>
+                <button class="srv-item span-2" type="button" data-goto="3"><span class="srv-name">Robux</span><span class="srv-arrow">›</span></button>
+                <button class="srv-item span-2" type="button" data-goto="4"><span class="srv-name">Apk Prem</span><span class="srv-arrow">›</span></button>
+                <button class="srv-item span-2" type="button" data-goto="2"><span class="srv-name">Gift Skin</span><span class="srv-arrow">›</span></button>
+              </div>
+            </div>
+
+            <div class="swipe-hint" id="swipeHint">
+              <span>Geser ke samping untuk lihat katalog</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: TOPUP ALL GAME -->
+      <section class="slide" data-slide="1" data-label="Topup All Game">
+        <div class="slide-inner">
+          <div class="sec-header anim" data-dir="left" data-d="1">
+            <div class="sec-kicker-row">
+              <span class="sec-bar"></span>
+              <span class="sec-kicker">01 / Katalog Game</span>
+            </div>
+            <h2 class="sec-title">Topup All Game</h2>
+            <p class="sec-sub">Proses cepat, aman &amp; ramah kantong — tap game untuk order</p>
+          </div>
+
+          <div class="s2-featured-row">
+            <a class="s2-hero-tile s2-hero-dark anim" data-dir="left" data-d="2" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20MLBB%20dong!" target="_blank" rel="noopener">
+              <div class="s2-tile-top">
+                <span class="s2-kicker">Paling Laris</span>
+                <span class="s2-index">01</span>
+              </div>
+              <div>
+                <div class="s2-hero-name">MLBB</div>
+                <div class="s2-hero-sub">All Region &amp; Fast</div>
+              </div>
+            </a>
+
+            <a class="s2-hero-tile s2-hero-blue anim" data-dir="right" data-d="2" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20Free%20Fire%20dong!" target="_blank" rel="noopener">
+              <div class="s2-tile-top">
+                <span class="s2-kicker">Instant</span>
+                <span class="s2-index">02</span>
+              </div>
+              <div>
+                <div class="s2-hero-name">Free Fire</div>
+                <div class="s2-hero-sub">Diamond &amp; Member</div>
+              </div>
+            </a>
+          </div>
+
+          <div class="s2-grid-3">
+            <a class="s2-card tap-card anim" data-d="3" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20MCGG%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">MCGG</div>
+              <div class="s2-sub">Magic Chess Go Go</div>
+            </a>
+            <a class="s2-card tap-card anim" data-d="3" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20PUBG%20UC%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">PUBG</div>
+              <div class="s2-sub">UC Instant Proses</div>
+            </a>
+            <a class="s2-card tap-card anim" data-d="4" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Robux%20Roblox%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">Roblox</div>
+              <div class="s2-sub">Send · Login · GP</div>
+            </a>
+            <a class="s2-card tap-card anim" data-d="4" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20Genshin%20Impact%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">Genshin</div>
+              <div class="s2-sub">Genesis &amp; Welkin</div>
+            </a>
+            <a class="s2-card tap-card anim" data-d="5" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20HOK%20%2F%20SUS%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">HOK &amp; SUS</div>
+              <div class="s2-sub">Tokens &amp; Goldstars</div>
+            </a>
+            <a class="s2-card tap-card anim" data-d="5" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20CODM%20%2F%20Zepeto%20dong!" target="_blank" rel="noopener">
+              <div class="s2-name">CODM &amp; Zepeto</div>
+              <div class="s2-sub">CP, ZEM &amp; lainnya</div>
+            </a>
+          </div>
+
+          <a class="s2-footer-bar anim" data-d="6" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20tanya%20topup%20game%20lainnya%20dong!" target="_blank" rel="noopener">
+            <span class="s2-footer-text">Dan berbagai game lainnya — tinggal chat admin, langsung diproses</span>
+            <span class="s2-footer-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: KEBUTUHAN MLBB (7 ITEMS) -->
+      <section class="slide" data-slide="2" data-label="Kebutuhan MLBB">
+        <div class="slide-inner">
+          <div class="sec-header anim" data-dir="left" data-d="1">
+            <div class="sec-kicker-row">
+              <span class="sec-bar"></span>
+              <span class="sec-kicker">02 / Mobile Legends</span>
+            </div>
+            <h2 class="sec-title">Kebutuhan MLBB</h2>
+            <p class="sec-sub">Semua kebutuhan akun ML ada di sini</p>
+          </div>
+
+          <div class="s3-spotlights">
+            <a class="s3-spot s3-spot-navy anim" data-dir="left" data-d="2" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Weekly%20Diamond%20Pass%20MLBB!" target="_blank" rel="noopener">
+              <span class="s3-spot-tag">HEMAT DM • FAVORIT</span>
+              <span class="s3-spot-title">Weekly Diamond Pass</span>
+              <span class="s3-spot-desc">WDP cepat &amp; legal 100%</span>
+            </a>
+            <a class="s3-spot s3-spot-sky anim" data-dir="right" data-d="2" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Starlight%20Card%20MLBB!" target="_blank" rel="noopener">
+              <span class="s3-spot-tag">MEMBERSHIP</span>
+              <span class="s3-spot-title">Starlight Card</span>
+              <span class="s3-spot-desc">Normal &amp; Premium ready</span>
+            </a>
+          </div>
+
+          <div class="s3-catalog anim" data-d="3">
+            <a class="s3-row" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Topup%20MLBB%20All%20Region!" target="_blank" rel="noopener">
+              <div class="s3-row-left">
+                <span class="s3-row-idx">01</span>
+                <div>
+                  <div class="s3-row-title">Topup All Region</div>
+                  <div class="s3-row-desc">Support server indo &amp; luar</div>
+                </div>
+              </div>
+              <svg class="s3-row-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="s3-row" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20DM%20Vilog%20MLBB!" target="_blank" rel="noopener">
+              <div class="s3-row-left">
+                <span class="s3-row-idx">02</span>
+                <div>
+                  <div class="s3-row-title">DM Vilog</div>
+                  <div class="s3-row-desc">Isi diamond via login aman</div>
+                </div>
+              </div>
+              <svg class="s3-row-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="s3-row" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Gift%20Skin%20MLBB!" target="_blank" rel="noopener">
+              <div class="s3-row-left">
+                <span class="s3-row-idx">03</span>
+                <div>
+                  <div class="s3-row-title">Gift Skin ML</div>
+                  <div class="s3-row-desc">Antrian rapi &amp; amanah</div>
+                </div>
+              </div>
+              <svg class="s3-row-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="s3-row" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Jokispin%20Skin%20Event%20MLBB!" target="_blank" rel="noopener">
+              <div class="s3-row-left">
+                <span class="s3-row-idx">04</span>
+                <div>
+                  <div class="s3-row-title">Jokispin Skin Event</div>
+                  <div class="s3-row-desc">Bantu gacha event hemat</div>
+                </div>
+              </div>
+              <svg class="s3-row-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="s3-row" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Border%20Airplane%20MLBB!" target="_blank" rel="noopener">
+              <div class="s3-row-left">
+                <span class="s3-row-idx">05</span>
+                <div>
+                  <div class="s3-row-title">Border Airplane</div>
+                  <div class="s3-row-desc">Border kece siap kirim</div>
+                </div>
+              </div>
+              <svg class="s3-row-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: LAYANAN ROBUX -->
+      <section class="slide" data-slide="3" data-label="Layanan Robux">
+        <div class="slide-inner">
+          <div class="sec-header anim" data-dir="left" data-d="1">
+            <div class="sec-kicker-row">
+              <span class="sec-bar"></span>
+              <span class="sec-kicker">03 / Roblox</span>
+            </div>
+            <h2 class="sec-title">Layanan Robux</h2>
+            <p class="sec-sub">3 metode fleksibel — tap metode pilihanmu untuk order</p>
+          </div>
+
+          <div class="s4-timeline">
+            <div class="s4-rail"></div>
+
+            <div class="s4-item anim" data-dir="right" data-d="2">
+              <div class="s4-node">01</div>
+              <a class="s4-card s4-card-white" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Robux%20Via%20Send!" target="_blank" rel="noopener">
+                <div class="s4-card-head">
+                  <div class="s4-card-title">Robux Via Send</div>
+                  <svg class="s4-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+                <div class="s4-points">
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Akun wajib berumur age 18+</span></div>
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Langsung di-send via username</span></div>
+                </div>
+              </a>
+            </div>
+
+            <div class="s4-item anim" data-dir="right" data-d="3">
+              <div class="s4-node dark">02</div>
+              <a class="s4-card s4-card-navy" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Robux%20Via%20Login!" target="_blank" rel="noopener">
+                <div class="s4-card-head">
+                  <div class="s4-card-title">Robux Via Login</div>
+                  <svg class="s4-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+                <div class="s4-points">
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Diisi robux dengan cara loginin akun kalian</span></div>
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Proses cepat &amp; aman terpercaya</span></div>
+                </div>
+              </a>
+            </div>
+
+            <div class="s4-item anim" data-dir="right" data-d="4">
+              <div class="s4-node">03</div>
+              <a class="s4-card s4-card-ice" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20Robux%20Gamepass!" target="_blank" rel="noopener">
+                <div class="s4-card-head">
+                  <div class="s4-card-title">Robux Gamepass</div>
+                  <svg class="s4-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+                <div class="s4-points">
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Harga lebih hemat via gamepass</span></div>
+                  <div class="s4-point"><span class="s4-bullet"></span><span>Delay pending max 7 hari</span></div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: APLIKASI PREMIUM -->
+      <section class="slide" data-slide="4" data-label="Aplikasi Premium">
+        <div class="slide-inner">
+          <div class="sec-header anim" data-dir="left" data-d="1">
+            <div class="sec-kicker-row">
+              <span class="sec-bar"></span>
+              <span class="sec-kicker">04 / Aplikasi Premium</span>
+            </div>
+            <h2 class="sec-title">Aplikasi Premium</h2>
+            <p class="sec-sub">Akun siap pakai dengan perlindungan penuh</p>
+          </div>
+
+          <div class="s5-showcase anim" data-dir="scale" data-d="2">
+            <div class="card-arc s5-arc-1"></div>
+            <div class="card-arc s5-arc-2"></div>
+
+            <div class="s5-metric-row">
+              <div class="s5-big-num">100%</div>
+              <div>
+                <div class="s5-garansi-word">GARANSI</div>
+                <div class="s5-garansi-sub">Apabila akun bermasalah!</div>
+              </div>
+            </div>
+
+            <div class="s5-divider"></div>
+
+            <div class="s5-body-copy">
+              <div class="s5-headline">Tersedia Berbagai Aplikasi Premium!</div>
+              <p class="s5-desc">Belanja tenang tanpa khawatir — setiap transaksi dijamin amanah dengan layanan admin yang sigap membantu.</p>
+              <a class="s5-cta" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20boleh%20minta%20list%20Aplikasi%20Premium%20yang%20ready%3F" target="_blank" rel="noopener">
+                <span>Tanya List Apk Prem</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="s5-tiles">
+            <div class="s5-tile anim" data-d="3">
+              <span class="s5-tile-kicker">01 • Lengkap</span>
+              <span class="s5-tile-title">Berbagai Apk Prem</span>
+            </div>
+            <div class="s5-tile anim" data-d="4">
+              <span class="s5-tile-kicker">02 • Sigap</span>
+              <span class="s5-tile-title">Fast Respon Admin</span>
+            </div>
+            <div class="s5-tile anim" data-d="5">
+              <span class="s5-tile-kicker">03 • Aman</span>
+              <span class="s5-tile-title">Full Garansi 100%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: METODE PEMBAYARAN & JADWAL -->
+      <section class="slide" data-slide="5" data-label="Payment & Jadwal">
+        <div class="slide-inner">
+          <div class="sec-header anim" data-dir="left" data-d="1">
+            <div class="sec-kicker-row">
+              <span class="sec-bar"></span>
+              <span class="sec-kicker">05 / Transaksi &amp; Operasional</span>
+            </div>
+            <h2 class="sec-title">Metode Pembayaran</h2>
+            <p class="sec-sub">Transaksi mudah, cepat &amp; amanah — tap Salin nomor</p>
+          </div>
+
+          <div class="s6-wallets">
+            <div class="wallet-pass wp-dana anim" data-dir="left" data-d="2">
+              <div class="wallet-left">
+                <div class="wallet-brand-row">
+                  <span class="wallet-name">DANA</span>
+                  <span class="wallet-holder">a/n Farhat</span>
+                </div>
+                <div class="wallet-num-row">
+                  <span class="wallet-number">0812 6627 9013</span>
+                </div>
+              </div>
+              <div class="wallet-actions">
+                <button class="copy-btn" type="button" data-copy="081266279013" data-label="DANA">Salin</button>
+              </div>
+            </div>
+
+            <div class="wallet-pass wp-gopay anim" data-dir="left" data-d="3">
+              <div class="wallet-left">
+                <div class="wallet-brand-row">
+                  <span class="wallet-name">GoPay</span>
+                  <span class="wallet-holder">a/n Robi</span>
+                </div>
+                <div class="wallet-num-row">
+                  <span class="wallet-number">0812 6627 9013</span>
+                </div>
+              </div>
+              <div class="wallet-actions">
+                <button class="copy-btn" type="button" data-copy="081266279013" data-label="GoPay">Salin</button>
+              </div>
+            </div>
+
+            <div class="wallet-pass wp-spay anim" data-dir="left" data-d="4">
+              <div class="wallet-left">
+                <div class="wallet-brand-row">
+                  <span class="wallet-name">ShopeePay</span>
+                  <span class="wallet-holder">a/n Farhat</span>
+                </div>
+                <div class="wallet-num-row">
+                  <span class="wallet-number">0812 6627 9013</span>
+                </div>
+              </div>
+              <div class="wallet-actions">
+                <button class="copy-btn" type="button" data-copy="081266279013" data-label="ShopeePay">Salin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s6-hours-dash anim" data-d="5">
+            <div class="s6-dash-head">
+              <span class="s6-dash-title">Jadwal Buka Farhat Store</span>
+              <span class="s6-dash-live">
+                <span class="live-dot"></span>
+                <span>WIB</span>
+              </span>
+            </div>
+            <div class="s6-dash-grid">
+              <div>
+                <div class="s6-day-lbl">SENIN – JUMAT</div>
+                <div class="s6-time-val">10.15 – 00.00</div>
+              </div>
+              <div class="s6-dash-sep"></div>
+              <div>
+                <div class="s6-day-lbl">SABTU – MINGGU</div>
+                <div class="s6-time-val">07.00 – 00.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: BOARDING-PASS QR JOIN & ORDER -->
+      <section class="slide" data-slide="6" data-label="Join & Order">
+        <div class="slide-inner">
+          <div class="s7-ticket anim" data-dir="scale" data-d="1">
+            <div class="s7-top">
+              <div class="card-arc s1-arc-1"></div>
+              <div class="s7-avatar"><img src="assets/logo-web.jpg" alt="Farhat Store" /></div>
+              <div class="s7-top-copy">
+                <span class="s7-pass-kicker">OFFICIAL MEMBER PASS</span>
+                <h2 class="s7-title">Yuk Join &amp; Order!</h2>
+                <p class="s7-sub">Scan QR grup WhatsApp di bawah ini</p>
+              </div>
+            </div>
+
+            <div class="s7-perf">
+              <div class="s7-notch left"></div>
+              <div class="s7-perf-line"></div>
+              <div class="s7-notch right"></div>
+            </div>
+
+            <div class="s7-qr-body">
+              <button class="s7-qr-btn anim" data-dir="scale" data-d="2" id="openQrModal" type="button" aria-label="Perbesar QR Grup WhatsApp">
+                <span class="corner c-tl"></span>
+                <span class="corner c-tr"></span>
+                <span class="corner c-bl"></span>
+                <span class="corner c-br"></span>
+                <img src="assets/qr_gc_ocean.png" alt="QR Grup WhatsApp Farhat Store" id="qrSourceImg" />
+              </button>
+              <div class="s7-qr-title anim" data-d="3">Grup WhatsApp Farhat Store</div>
+              <p class="s7-qr-sub anim" data-d="3">Tap QR untuk perbesar, atau scan pakai kamera WA</p>
+              <div class="s7-qr-actions anim" data-d="4">
+                <button class="s7-mini-btn" type="button" id="zoomQrBtn">Perbesar QR</button>
+                <a class="s7-mini-btn" id="downloadQrBtn" href="assets/qr_gc_ocean.png" download="QR-Grup-Farhat-Store.png">Simpan QR</a>
+              </div>
+            </div>
+
+            <a class="s7-bottom-strip anim" data-d="4" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20%2F%20join%20grup%20WA!" target="_blank" rel="noopener">
+              <div>
+                <div class="s7-wa-label">ADMIN WHATSAPP (TAP CHAT)</div>
+                <div class="s7-wa-num">081266279013</div>
+              </div>
+              <div class="s7-hours-mini">
+                Sen–Jum: 10.15–00.00<br />
+                Sab–Min: 07.00–00.00
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM MATTE NAVY NAVIGATION DOCK -->
+    <footer class="nav-dock-wrap">
+      <div class="nav-dock">
+        <div class="dock-controls">
+          <button class="dock-btn" id="btnPrev" type="button" aria-label="Slide sebelumnya" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="dock-btn" id="btnNext" type="button" aria-label="Slide berikutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="dock-meta">
+          <span class="dock-num" id="dockNum">01 / 07</span>
+          <span class="dock-label" id="dockLabel">Farhat Store</span>
+        </div>
+
+        <a class="dock-wa-btn" href="https://wa.me/6281266279013?text=Halo%20Admin%20Farhat%20Store%2C%20mau%20order%20dong!" target="_blank" rel="noopener">
+          <span>Order WA</span>
+        </a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- FULLSCREEN QR ZOOM MODAL -->
+<div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="QR Grup WhatsApp Farhat Store">
+  <div class="qr-modal-box">
+    <div class="qr-modal-title">QR Grup Farhat Store</div>
+    <img src="assets/qr_gc_ocean.png" alt="QR Grup WhatsApp Farhat Store" id="qrModalImg" />
+    <button class="qr-modal-close" id="closeQrModal" type="button">Tutup</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const track = document.getElementById('track');
+  const slides = Array.from(track.querySelectorAll('.slide'));
+  const segs = Array.from(document.querySelectorAll('#storySegments .story-seg'));
+  const dockNum = document.getElementById('dockNum');
+  const dockLabel = document.getElementById('dockLabel');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const deskPrev = document.getElementById('deskPrev');
+  const deskNext = document.getElementById('deskNext');
+  const swipeHint = document.getElementById('swipeHint');
+  const toast = document.getElementById('toast');
+  const qrModal = document.getElementById('qrModal');
+
+  let activeIndex = 0;
+  let toastTimer = null;
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function setActiveUI(idx) {
+    activeIndex = Math.max(0, Math.min(slides.length - 1, idx));
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === activeIndex);
+    });
+
+    segs.forEach((seg, i) => {
+      seg.classList.toggle('done', i < activeIndex);
+      seg.classList.toggle('active', i === activeIndex);
+      seg.setAttribute('aria-selected', i === activeIndex ? 'true' : 'false');
+    });
+
+    dockNum.textContent = `${pad2(activeIndex + 1)} / ${pad2(slides.length)}`;
+    dockLabel.textContent = slides[activeIndex].dataset.label || '';
+
+    const isFirst = activeIndex === 0;
+    const isLast = activeIndex === slides.length - 1;
+    btnPrev.disabled = isFirst;
+    btnNext.disabled = isLast;
+    deskPrev.disabled = isFirst;
+    deskNext.disabled = isLast;
+
+    if (activeIndex > 0 && swipeHint) {
+      swipeHint.classList.add('hidden');
+    }
+  }
+
+  function goToSlide(idx) {
+    const target = Math.max(0, Math.min(slides.length - 1, idx));
+    const width = track.clientWidth;
+    track.scrollTo({ left: target * width, behavior: 'smooth' });
+    setActiveUI(target);
+  }
+
+  // Track native horizontal swipe position
+  let scrollRaf = 0;
+  track.addEventListener('scroll', () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      const w = track.clientWidth || 1;
+      const idx = Math.round(track.scrollLeft / w);
+      if (idx !== activeIndex) {
+        setActiveUI(idx);
+      }
+    });
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    const w = track.clientWidth;
+    track.scrollTo({ left: activeIndex * w, behavior: 'auto' });
+  });
+
+  // Top story segments & internal jump buttons
+  segs.forEach((seg) => {
+    seg.addEventListener('click', () => goToSlide(Number(seg.dataset.index)));
+  });
+
+  document.querySelectorAll('[data-goto]').forEach((el) => {
+    el.addEventListener('click', () => goToSlide(Number(el.dataset.goto)));
+  });
+
+  // Prev / Next controls
+  btnPrev.addEventListener('click', () => goToSlide(activeIndex - 1));
+  btnNext.addEventListener('click', () => goToSlide(activeIndex + 1));
+  deskPrev.addEventListener('click', () => goToSlide(activeIndex - 1));
+  deskNext.addEventListener('click', () => goToSlide(activeIndex + 1));
+
+  // Keyboard navigation
+  window.addEventListener('keydown', (e) => {
+    if (qrModal.classList.contains('open')) {
+      if (e.key === 'Escape') qrModal.classList.remove('open');
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goToSlide(activeIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goToSlide(activeIndex - 1);
+    }
+  });
+
+  // Desktop mouse drag-to-slide support (does not interfere with touch or clicks)
+  let pointerDown = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let dragged = false;
+
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (e.target.closest('a, button')) return;
+    pointerDown = true;
+    dragged = false;
+    startX = e.clientX;
+    startScrollLeft = track.scrollLeft;
+    track.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!pointerDown) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) dragged = true;
+    track.scrollLeft = startScrollLeft - dx;
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!pointerDown) return;
+    pointerDown = false;
+    track.classList.remove('is-dragging');
+    if (dragged) {
+      const w = track.clientWidth || 1;
+      const moved = track.scrollLeft - startScrollLeft;
+      let target = activeIndex;
+      if (moved > w * 0.16) target = activeIndex + 1;
+      else if (moved < -w * 0.16) target = activeIndex - 1;
+      goToSlide(target);
+    }
+  });
+
+  // Toast helper
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // Copy payment number buttons
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const num = btn.dataset.copy || '081266279013';
+      const label = btn.dataset.label || 'Nomor';
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(num);
+          ok = true;
+        }
+      } catch (_) {}
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = num;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      if (ok) {
+        const prev = btn.textContent;
+        btn.textContent = 'Tersalin';
+        btn.classList.add('copied');
+        showToast(`${label} (${num}) tersalin`);
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1600);
+      } else {
+        showToast(`Nomor: ${num}`);
+      }
+    });
+  });
+
+  // QR Modal Zoom
+  const openQr = () => qrModal.classList.add('open');
+  const closeQr = () => qrModal.classList.remove('open');
+  document.getElementById('openQrModal').addEventListener('click', openQr);
+  document.getElementById('zoomQrBtn').addEventListener('click', openQr);
+  document.getElementById('closeQrModal').addEventListener('click', closeQr);
+  qrModal.addEventListener('click', (e) => {
+    if (e.target === qrModal) closeQr();
+  });
+
+  // Live WIB open status indicator
+  function updateLiveStatus() {
+    try {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const wib = new Date(utcMs + 7 * 3600000);
+      const day = wib.getDay(); // 0=Sun, 6=Sat
+      const mins = wib.getHours() * 60 + wib.getMinutes();
+      const openMin = (day === 0 || day === 6) ? (7 * 60) : (10 * 60 + 15);
+      const isOpen = mins >= openMin;
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      if (isOpen) {
+        dot.classList.remove('closed');
+        txt.textContent = 'Buka · WIB';
+      } else {
+        dot.classList.add('closed');
+        txt.textContent = day === 0 || day === 6 ? 'Buka 07.00 WIB' : 'Buka 10.15 WIB';
+      }
+    } catch (_) {}
+  }
+
+  updateLiveStatus();
+  setActiveUI(0);
+})();
+</script>
+</body>
+</html>
