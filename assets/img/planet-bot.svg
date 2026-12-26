@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51 -51 102 102">
+  <defs>
+    <radialGradient id="water" cx=".82" cy=".8" r=".86">
+      <stop stop-color="#82ffec"/>
+      <stop offset=".43" stop-color="#13acac"/>
+      <stop offset=".8" stop-color="#094567"/>
+      <stop offset="1" stop-color="#0d2230"/>
+    </radialGradient>
+    <radialGradient id="shade" cx=".88" cy=".79" r=".85">
+      <stop offset=".32" stop-color="#041220" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#020815" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#020715" stop-opacity=".94"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".8" y2=".9">
+      <stop stop-color="#287379"/>
+      <stop offset=".58" stop-color="#44b8cb"/>
+      <stop offset="1" stop-color="#f0ffdd"/>
+    </linearGradient>
+    <clipPath id="globe"><circle r="49"/></clipPath>
+    <filter id="continents" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".04 .06" numOctaves="5" seed="16"/>
+      <feColorMatrix values="0 0 0 0 .57   0 0 0 0 .96   0 0 0 0 .68   16 0 0 0 -8"/>
+    </filter>
+    <filter id="clouds">
+      <feTurbulence type="fractalNoise" baseFrequency=".043 .106" numOctaves="5" seed="4"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 5 0 0 -2.55"/>
+    </filter>
+  </defs>
+  <circle r="49" fill="url(#water)"/>
+  <g clip-path="url(#globe)">
+    <circle r="50" filter="url(#continents)"/>
+    <circle r="50" filter="url(#clouds)" transform="rotate(-24)"/>
+  </g>
+  <circle r="49" fill="url(#shade)" stroke="url(#rim)" stroke-width="1.2"/>
+</svg>
