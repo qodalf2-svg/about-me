@@ -3,12 +3,30 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const wibTime = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Jakarta",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
+  const SKY_META = {
+    pagi: { greeting: "Selamat pagi dari Klaten" },
+    siang: { greeting: "Selamat siang dari Klaten" },
+    sore: { greeting: "Selamat sore dari Klaten" },
+    malam: { greeting: "Selamat malam dari Klaten" }
+  };
+
+  function getWibParts(date) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).formatToParts(date);
+
+    const map = {};
+    for (const part of parts) map[part.type] = part.value;
+    return {
+      hour: parseInt(map.hour || "12", 10),
+      hhmm: `${map.hour || "12"}:${map.minute || "00"}`,
+      hhmmss: `${map.hour || "12"}:${map.minute || "00"}:${map.second || "00"}`
+    };
+  }
 
   function getPhaseFromHour(hour) {
     if (hour >= 4 && hour < 11) return "pagi";
@@ -28,61 +46,79 @@
   let activePhase = "";
   const greetingEl = document.getElementById("wib-greeting");
   const dateEl = document.getElementById("wib-date");
+  const clockEl = document.getElementById("wib-clock");
   const headerClockEl = document.getElementById("header-clock");
   const yearEl = document.getElementById("year");
 
-  function updateClock() {
-    const now = new Date();
-    const time = wibTime.format(now);
-    const date = dateFormatter.format(now);
-    if (headerClockEl) headerClockEl.textContent = `${time} WIB`;
-    if (dateEl && dateEl.textContent !== date) {
-      dateEl.textContent = date;
-      if (yearEl) yearEl.textContent = dateFormatter.formatToParts(now).find(part => part.type === "year").value;
-    }
-    const phase = getPhaseFromHour(parseInt(time, 10));
-    if (phase !== activePhase) {
-      activePhase = phase;
-      document.documentElement.dataset.sky = phase;
-      if (greetingEl) greetingEl.textContent = `Selamat ${phase} dari Klaten`;
-    }
-    window.setTimeout(updateClock, 60000 - now.getTime() % 60000);
+  function applySkyPhase(phase) {
+    const next = SKY_META[phase] ? phase : "malam";
+    if (next === activePhase) return;
+    activePhase = next;
+    document.documentElement.setAttribute("data-sky", activePhase);
+    if (greetingEl) greetingEl.textContent = SKY_META[activePhase].greeting;
   }
 
-  const isGateCoveringScreen = () => document.body.classList.contains("is-lanyard-locked");
+  function updateClock() {
+    const now = new Date();
+    const wib = getWibParts(now);
+    const phase = getPhaseFromHour(wib.hour);
 
+    if (clockEl) clockEl.textContent = `${wib.hhmmss} WIB`;
+    if (headerClockEl) headerClockEl.textContent = `${wib.hhmm} WIB`;
+    if (dateEl) dateEl.textContent = dateFormatter.format(now);
+    if (yearEl) {
+      yearEl.textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric"
+      }).format(now);
+    }
+
+    applySkyPhase(phase);
+  }
+
+  const immediateScrollSubscribers = new Set();
   const scrollSubscribers = new Set();
+
+  const notifyScrollSubscribers = (scrollY) => {
+    for (const fn of scrollSubscribers) fn(scrollY);
+  };
+
   let scrollTicking = false;
   window.addEventListener("scroll", () => {
+    const sy = window.scrollY;
+    for (const fn of immediateScrollSubscribers) fn(sy);
     if (scrollTicking) return;
     scrollTicking = true;
     window.requestAnimationFrame(() => {
       scrollTicking = false;
-      const y = window.scrollY;
-      for (const fn of scrollSubscribers) fn(y);
+      notifyScrollSubscribers(window.scrollY);
     });
   }, { passive: true });
 
-  if (!window.CSS?.supports("animation-timeline: scroll(root block)")) {
-    const progressBar = document.getElementById("scroll-progress-bar");
-    let maxScroll = 1;
-    const updateProgress = (y) => {
-      const progress = Math.min(1, Math.max(0, y / maxScroll));
-      progressBar.style.transform = `scaleX(${progress})`;
-    };
-    const measurePage = () => {
-      const root = document.documentElement;
-      maxScroll = Math.max(1, root.scrollHeight - root.clientHeight);
-      updateProgress(window.scrollY);
-    };
-    scrollSubscribers.add(updateProgress);
-    if ("ResizeObserver" in window) {
-      const observer = new ResizeObserver(measurePage);
-      observer.observe(document.body);
-    }
-    window.addEventListener("resize", measurePage, { passive: true });
-    window.addEventListener("load", measurePage);
-    measurePage();
+  const scrollProgressBar = document.getElementById("scroll-progress-bar");
+  let cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  let lastDocW = window.innerWidth;
+  let lastDocH = window.innerHeight;
+  const refreshCachedMaxScroll = () => {
+    cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  };
+  window.addEventListener("load", refreshCachedMaxScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w === lastDocW && Math.abs(h - lastDocH) < 180) return;
+    lastDocW = w;
+    lastDocH = h;
+    refreshCachedMaxScroll();
+  }, { passive: true });
+  if (typeof ResizeObserver === "function" && document.body) {
+    new ResizeObserver(refreshCachedMaxScroll).observe(document.body);
+  }
+  if (scrollProgressBar) {
+    immediateScrollSubscribers.add((scrollY) => {
+      const pct = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
+      scrollProgressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    });
   }
 
   const siteHeader = document.getElementById("atas");
@@ -96,24 +132,6 @@
     };
     scrollSubscribers.add(syncHeaderState);
     syncHeaderState(window.scrollY);
-  }
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle("compact-audio", !entry.isIntersecting);
-    }, { rootMargin: "-154px 0px 0px" }).observe(document.getElementById("beranda"));
-
-    const links = document.querySelectorAll(".nav-link, .mobile-nav-link");
-    const sectionObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        for (const link of links) {
-          if (link.hash !== "#" + entry.target.id) continue;
-          if (entry.isIntersecting) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        }
-      }
-    }, { rootMargin: "-25% 0px -74% 0px" });
-    document.querySelectorAll("section.section").forEach(section => sectionObserver.observe(section));
   }
 
   const menuToggle = document.getElementById("menu-toggle");
@@ -151,8 +169,6 @@
 
   const typewriterEl = document.getElementById("typewriter-text");
   const roles = ["fomo", "penasaran", "nyoba", "bosen"];
-  let userPausedMotion = false;
-  let syncTypewriter = () => {};
 
   if (typewriterEl) {
     let roleIdx = 0;
@@ -160,13 +176,15 @@
     let deleting = true;
     let timerId = null;
 
-    let inView = true;
     const tick = () => {
-      if (reducedMotionQuery.matches || userPausedMotion) {
+      if (reducedMotionQuery.matches) {
         typewriterEl.textContent = roles.join(", ");
         return;
       }
-      if (document.hidden || !inView || isGateCoveringScreen()) return;
+      if (document.hidden) {
+        timerId = window.setTimeout(tick, 500);
+        return;
+      }
 
       const word = roles[roleIdx];
       if (deleting) {
@@ -191,12 +209,12 @@
       }
     };
 
-    syncTypewriter = () => {
+    const syncTypewriter = () => {
       if (timerId) {
         window.clearTimeout(timerId);
         timerId = null;
       }
-      if (reducedMotionQuery.matches || userPausedMotion) {
+      if (reducedMotionQuery.matches) {
         typewriterEl.textContent = roles.join(", ");
       } else {
         roleIdx = 0;
@@ -206,14 +224,12 @@
       }
     };
 
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        syncTypewriter();
-      }).observe(typewriterEl.parentElement);
+    if (reducedMotionQuery.matches) {
+      typewriterEl.textContent = roles.join(", ");
+    } else {
+      timerId = window.setTimeout(tick, 1300);
     }
-    syncTypewriter();
-    document.addEventListener("visibilitychange", syncTypewriter);
+
     reducedMotionQuery.addEventListener("change", syncTypewriter);
   }
 
@@ -375,7 +391,6 @@
     const TARGET_VOLUME = 0.55;
     let userPausedManually = false;
     let hasAutoStarted = false;
-    let starting = false;
     let fadeRaf = null;
 
     const formatTime = (sec) => {
@@ -444,11 +459,13 @@
     };
 
     const triggerFromScroll = async () => {
-      if (hasAutoStarted || starting || userPausedManually || isGateCoveringScreen()) return;
-      starting = true;
-      hasAutoStarted = await startPlayback(true);
-      starting = false;
-      detachScrollTriggers();
+      if (hasAutoStarted || userPausedManually) return;
+      if (document.body.classList.contains("is-lanyard-locked")) return;
+      const started = await startPlayback(true);
+      if (started) {
+        hasAutoStarted = true;
+        detachScrollTriggers();
+      }
     };
 
     let touchStartY = 0;
@@ -512,7 +529,7 @@
       if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
       audioStatus.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
       if (audioProgressFill) {
-        audioProgressFill.style.transform = `scaleX(${audioEl.currentTime / audioEl.duration})`;
+        audioProgressFill.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
       }
     });
 
@@ -529,25 +546,6 @@
       setSvgHidden(volOffIcon, !audioEl.muted);
     });
   }
-
-  const motionToggle = document.getElementById("motion-toggle");
-  motionToggle.addEventListener("click", () => {
-    userPausedMotion = document.body.classList.toggle("motion-paused");
-    motionToggle.title = userPausedMotion ? "Lanjutkan animasi" : "Jeda animasi";
-    motionToggle.setAttribute("aria-label", motionToggle.title);
-    syncTypewriter();
-  });
-
-  const openProject = (hash) => {
-    const project = document.getElementById(hash.slice(1));
-    if (project?.matches("details.project")) project.open = true;
-  };
-
-  for (const planet of document.querySelectorAll(".planet")) {
-    planet.addEventListener("click", () => openProject(planet.hash));
-  }
-  window.addEventListener("hashchange", () => openProject(location.hash));
-  openProject(location.hash);
 
   const lanyardGate = document.getElementById("lanyard-gate");
   const lanyardStage = lanyardGate ? lanyardGate.querySelector(".lanyard-stage") : null;
@@ -596,21 +594,23 @@
       revealTimer = window.setTimeout(() => {
         lanyardGate.classList.add("is-revealing");
         document.body.classList.remove("is-lanyard-locked");
-        syncTypewriter();
       }, revealDelay);
 
       hideTimer = window.setTimeout(() => {
         lanyardGate.hidden = true;
-        lastTriggerEl?.focus({ preventScroll: true });
-        lastTriggerEl = null;
         lanyardGate.classList.remove("is-cutting", "is-revealing");
         isCutting = false;
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+          lastTriggerEl.focus();
+          lastTriggerEl = null;
+        }
       }, hideDelay);
     };
 
     const reopenLanyardGate = (triggerEl) => {
       if (revealTimer) window.clearTimeout(revealTimer);
       if (hideTimer) window.clearTimeout(hideTimer);
+
       lastTriggerEl = triggerEl || null;
       isCutting = false;
       setFlipped(false);
@@ -618,7 +618,6 @@
       lanyardGate.classList.remove("is-cutting", "is-revealing");
       lanyardGate.hidden = false;
       document.body.classList.add("is-lanyard-locked");
-      syncTypewriter();
 
       if (lanyardStage && !reducedMotionQuery.matches) {
         lanyardStage.style.animation = "none";
@@ -648,4 +647,5 @@
   }
 
   updateClock();
+  window.setInterval(updateClock, 1000);
 })();
